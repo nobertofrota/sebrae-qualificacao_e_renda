@@ -1,0 +1,55 @@
+# Dashboard + Qualificação e Renda — Sebrae/CE
+
+Painel institucional e analítico 2024–2026, inspirado em [sebrae-premiacao](https://github.com/nobertofrota/sebrae-premiacao). Quatro abas: Visão geral, Todos, Seminários de Sensibilização e Trilhas Quero Empreender.
+
+## Executar localmente
+
+Requisitos: Node.js 18+ e Python 3.9+; sem dependências npm ou pip.
+
+1. Extraia o pacote de fontes privado na raiz do repositório (ou copie as cinco planilhas com os nomes abaixo para `data/raw/`).
+2. Execute `npm run import -- --baseline` para conciliar a versão inicial.
+3. Execute `npm test` e `npm start`.
+4. Acesse http://localhost:3000.
+
+```
+data/raw/
+  03.01  2024 PARA SISTEMA NOBERTO.xlsx
+  consolidado 25 e 26.xlsx
+  escritorios regionais.xlsx
+  SEMINARIOS_RESUMOS_COM_2024.xlsx
+  TRILHAS_RESUMOS_COM_2024.xlsx
+```
+
+As fontes brutas e a base normalizada são ignoradas pelo Git por conterem informações operacionais. Não há dados fictícios em produção. Sem as fontes, a aba institucional permanece disponível, e as análises informam a ausência da base. O pacote privado é fornecido separadamente.
+
+## Fonte e regras
+
+- 2024: data registrada e contagem de inscritos para seminários; 2025/26: ano e mês declarados, mantendo a data/intervalo original.
+- Registros individuais são a fonte analítica. Resumos municipais/regionais são controles, nunca somados novamente.
+- Versão inicial: 773 seminários (14.435 participações), 741 trilhas (13.566), 170 municípios atendidos de 184, 12 regionais.
+- Importação rejeita identificadores duplicados, municípios desconhecidos, valores inválidos e divergências dos resumos. A versão validada anterior permanece ativa. A flag `--baseline` é um teste de aceitação desta versão, não bloqueia futuras atualizações.
+- Normalização conservadora de UGs e cozinhas: acentos, caixa e espaços. Não inferimos equivalência de organizações por semelhança. Cozinhas compostas são separadas apenas por ponto e vírgula explícito; os demais nomes são preservados.
+- Uma ação é contada uma vez no total, mesmo se houver várias cozinhas. Agrupamentos por cozinha podem se sobrepor. Não há conversão individual nem pessoas únicas.
+- O ano/mês declarado tem prioridade sobre datas conflitantes, registradas em auditoria. Linhas de continuação de texto não geram ações.
+- Metas e metodologia: `data/institutional.json`; a carga horária de trilha está pendente de validação (16h versus 20h).
+- Mapa: malha municipal e cadastro IBGE. O servidor consulta o IBGE quando necessário; para uso offline, coloque `ceara.geojson` e `ibge-municipios.json` em data/raw. O ranking/lista territorial funciona mesmo sem malha.
+
+## Atualização, segurança e exportações
+
+Substitua o conjunto de cinco planilhas atualizado; a API verifica mudanças e tenta reimportar. Se a conciliação falhar, mantém a última base válida. Consulte `data/audit/last-import.json` e o indicador de qualidade. Para evitar leituras intermediárias, substitua os arquivos em conjunto e execute `npm run import`.
+
+O servidor inicia em 127.0.0.1. Para publicar em rede, defina HOST=0.0.0.0, DASHBOARD_USER e DASHBOARD_PASSWORD e utilize HTTPS no proxy reverso. Não publique planilhas detalhadas nem dataset em repositório público. A autenticação básica protege também os endpoints de detalhe, auditoria e exportação. Adote controle institucional de acesso antes da publicação.
+
+CSV e Excel (.xlsx) são gerados no servidor. PDF: relatório HTML de impressão, com opção de salvar como PDF no navegador. Exportações respeitam filtros, agrupamento, pesquisa e ordenação (todas as páginas).
+
+## API
+
+`/api/overview`, `/api/status`, `/api/dashboard`, `/api/filters`, `/api/regions`, `/api/municipalities`, `/api/profile`, `/api/actions`, `/api/table`, `/api/compare`, `/api/export`, `/api/data-quality`, `/api/map`.
+
+Exemplo: `/api/dashboard?type=trilha&year=2025&region=metropolitano`. Filtros repetidos usam parâmetros repetidos (year, month, region, city, ug, kitchen); intervalos usam from/to YYYY-MM. Tipo all, seminario ou trilha.
+
+## Testes
+
+`npm test` verifica agregações, filtros combinados, intervalo, cobertura, continuidade e conciliação de tabela; quando o dataset inicial existe, verifica os totais reais. `npm run check` valida sintaxe JS. `npm run import -- --baseline` verifica a matriz e ambos os resumos por município e regional.
+
+Identidade visual e header adaptados do dashboard Prêmio Sebrae.
