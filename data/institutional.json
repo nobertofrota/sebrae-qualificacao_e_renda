@@ -22,7 +22,8 @@
         "Modelagem",
         "Implantação — fase I",
         "Implantação — fase II"
-      ]
+      ],
+      "hours": 16
     },
     {
       "name": "Mentorias",
@@ -119,7 +120,7 @@
   ],
   "notes": [
     "As participações não representam necessariamente pessoas distintas.",
-    "Metas repactuadas e ações complementares: documento institucional fornecido. A carga horária das trilhas está pendente de validação (16h no Word, 20h na apresentação).",
+    "Metas repactuadas e ações complementares: documento institucional fornecido. A carga horária total de cada Trilha Quero Empreender é de 16 horas.",
     "Seminários de Oportunidades são distintos dos Seminários de Sensibilização. As quatro modalidades complementares são exibidas somente na visão institucional."
   ]
 }

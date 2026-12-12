@@ -42,3 +42,26 @@
 @media(max-width:700px){.compact-filters{padding:15px}.compact-filters .filter-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.compact-filters .filter-main .ms-field:last-child{grid-column:1/-1}.filter-period-row{gap:10px}.filter-range input{width:min(145px,40vw)}.ms-popup{width:min(320px,calc(100vw - 24px))}.period-controls .seg{font-size:12px;padding:8px 10px}.ms-label{white-space:normal}}
 @media(max-width:370px){.compact-filters .filter-main{grid-template-columns:1fr}.filter-year{width:100%}}
 @media print{.compact-filters,#tooltip{display:none!important}}
+
+/* Cabeçalho institucional: o texto secundário herda branco explícito. */
+.hero #version{color:#fff}
+/* Cobertura acumulada: ocupar a altura da linha sem distorcer o gráfico. */
+.coverage-card{display:flex;flex-direction:column;min-height:0}
+.coverage-summary,.coverage-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.coverage-kpi{padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#f7fafc;min-width:0}
+.coverage-kpi small,.coverage-insights small{display:block;font-size:11px;line-height:1.35;color:var(--muted)}
+.coverage-kpi strong{display:block;font-size:clamp(19px,2.1vw,28px);line-height:1.25;color:#004f8c;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:5px 0 2px}
+.coverage-kpi span{display:block;font-size:10px;color:var(--muted);line-height:1.4}
+.coverage-plot{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:220px;margin:8px 0}
+.coverage-plot .coverage-svg{width:100%;height:auto;max-height:100%;display:block;overflow:visible}
+.coverage-svg text{font-size:11px}
+.coverage-svg .coverage-end-label{fill:#004f8c;font-size:13px;font-weight:750;pointer-events:none}
+.coverage-point{cursor:default}
+.coverage-point:hover .coverage-dot,.coverage-point:focus .coverage-dot{r:6;stroke:#004f8c;stroke-width:2;fill:white}
+.coverage-insights{border-top:1px solid var(--line);padding-top:12px}
+.coverage-insights>div{min-width:0}
+.coverage-insights strong{display:block;font-size:12px;line-height:1.45;margin-top:5px;color:var(--ink)}
+.coverage-note{margin:10px 0 0;font-size:11px;line-height:1.5}
+@media(min-width:1101px){.coverage-card .coverage-plot{min-height:270px}}
+@media(max-width:700px){.coverage-kpi{padding:8px}.coverage-kpi strong{font-size:20px}.coverage-kpi small,.coverage-insights small{font-size:10px}.coverage-plot{min-height:175px}}
+@media(max-width:370px){.coverage-summary,.coverage-insights{grid-template-columns:1fr}}

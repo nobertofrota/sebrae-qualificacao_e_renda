@@ -31,7 +31,7 @@ As fontes brutas e a base normalizada são ignoradas pelo Git por conterem infor
 - Normalização conservadora de UGs e cozinhas: acentos, caixa e espaços. Não inferimos equivalência de organizações por semelhança. Cozinhas compostas são separadas apenas por ponto e vírgula explícito; os demais nomes são preservados.
 - Uma ação é contada uma vez no total, mesmo se houver várias cozinhas. Agrupamentos por cozinha podem se sobrepor. Não há conversão individual nem pessoas únicas.
 - O ano/mês declarado tem prioridade sobre datas conflitantes, registradas em auditoria. Linhas de continuação de texto não geram ações.
-- Metas e metodologia: `data/institutional.json`; a carga horária de trilha está pendente de validação (16h versus 20h).
+- Metas e metodologia: `data/institutional.json`; a carga horária total de cada trilha é de 16 horas, conforme confirmação institucional.
 - Mapa: malha municipal e cadastro IBGE. O servidor consulta o IBGE quando necessário; para uso offline, coloque `ceara.geojson` e `ibge-municipios.json` em data/raw. O ranking/lista territorial funciona mesmo sem malha.
 
 ## Atualização, segurança e exportações
@@ -61,3 +61,5 @@ Cobertura é binária. Ações e participações usam até cinco classes por qua
 ### Filtros e mapa
 
 Os filtros usam o componente MultiSelect compartilhado, com pesquisa sem acentos, checkboxes e aplicação em lote. O mapa mostra tooltip com dados do município no recorte, inclusive zero para municípios sem ações. Erros de fórmulas Excel em campos textuais opcionais são tratados como ausentes, com célula e valor registrados na auditoria. A ação e sua contagem são preservadas. Após atualizar o código, execute `npm run import -- --baseline` para regenerar a base local e reinicie o servidor.
+
+A cobertura acumulada apresenta municípios distintos, percentual sobre os 184 municípios do Ceará, novos municípios no último ano do recorte, maior expansão mensal e marco de 50%. A primeira ocorrência é relativa aos filtros selecionados, não à primeira ação histórica.
