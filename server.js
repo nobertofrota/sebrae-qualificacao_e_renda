@@ -1,6 +1,8 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process');
 const A=require('./src/analytics');
+const C=require('./src/consolidated');
+const {workbook}=require('./src/xlsx');
 const {validateDataset}=require('./src/private-dataset');
 const root=__dirname,raw=path.join(root,'data/raw'),dataset=path.join(root,'data/normalized/dataset.json'),audit=path.join(root,'data/audit/last-import.json'),pub=path.join(root,'public');
 const institution=require('./data/institutional.json');
@@ -33,7 +35,7 @@ function tabular(d,rows,by){
  if(by==='action')return [['ID','Modalidade','Ano','Mês','Regional','Município','UG','Cozinhas','Período original','Data inicial','Data final','Local','Endereço','Bairro','Participantes','Natureza','Arquivo','Aba','Linha'],...rows.map(r=>[r.id,r.type==='seminario'?'Seminário':'Trilha',r.year,r.month,regionName(d,r.region),cityName(d,r.city),r.ug,r.kitchenRaw,r.period,r.start,r.end,r.venue,r.address,r.neighborhood,r.participants,r.countNature,r.source.file,r.source.sheet,r.source.row])];
  return [['Agrupamento','Regional','Ações','Participações','Seminários','Part. seminários','Trilhas','Part. trilhas','Média'],...rows.map(r=>[r.name,r.region?regionName(d,r.region):'',r.actions,r.participants,r.seminars,r.seminarParticipants,r.trails,r.trailParticipants,r.average==null?'':Math.round(r.average*100)/100])]
 }
-function report(d,f,rows,by){const t=tabular(d,rows,by),s=A.stats(A.filter(d.records,f));return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de resultados</title><style>body{font:12px system-ui;color:#19324d;margin:28px}h1{color:#0066b3}table{border-collapse:collapse;width:100%;font-size:9px}th,td{border:1px solid #dfe7ee;padding:5px;overflow-wrap:anywhere}th{background:#e3edf6}tr{break-inside:avoid}thead{display:table-header-group}@page{size:A4 landscape;margin:10mm}@media print{button{display:none}body{margin:0}}</style><h1>+ Qualificação e Renda — Sebrae</h1><h2>Relatório do recorte selecionado</h2><p>'+esc(s.actions)+' ações | '+esc(s.participants)+' participações | '+esc(s.cities)+' municípios</p><p>Filtros: '+esc(JSON.stringify(f))+'</p><p>Participações não representam pessoas distintas. Agrupamentos por cozinha podem se sobrepor.</p><button onclick="window.print()">Imprimir / Salvar como PDF</button><table><thead><tr>'+t[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+t.slice(1).map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></html>'}
+function report(d,f,rows,by,prepared,summary){const t=prepared||tabular(d,rows,by),s=summary||A.stats(A.filter(d.records,f));return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de resultados</title><style>body{font:12px system-ui;color:#19324d;margin:28px}h1{color:#0066b3}table{border-collapse:collapse;width:100%;font-size:9px}th,td{border:1px solid #dfe7ee;padding:5px;overflow-wrap:anywhere}th{background:#e3edf6}tr{break-inside:avoid}thead{display:table-header-group}@page{size:A4 landscape;margin:10mm}@media print{button{display:none}body{margin:0}}</style><h1>+ Qualificação e Renda — Sebrae</h1><h2>Relatório do recorte selecionado</h2><p>'+esc(s.actions)+' ações | '+esc(s.participants)+' participações | '+esc(s.cities)+' municípios</p><p>Filtros: '+esc(JSON.stringify(f))+'</p><p>Participações não representam pessoas distintas. Agrupamentos por cozinha podem se sobrepor.</p><button onclick="window.print()">Imprimir / Salvar como PDF</button><table><thead><tr>'+t[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+t.slice(1).map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></html>'}
 async function geographic(){if(mapCache)return mapCache;
  const local=path.join(raw,'ceara.geojson');let geo,names;
  const named=path.join(raw,'ibge-municipios.json');
@@ -73,6 +75,15 @@ const server=http.createServer(async(req,res)=>{
    const parse=key=>{let from=p.get(key+'From'),to=p.get(key+'To');if(!from||!to||!(/^\d{4}-(0[1-9]|1[0-2])$/).test(from)||!(/^\d{4}-(0[1-9]|1[0-2])$/).test(to)||from>to)throw Error('Intervalo de comparação inválido');return {...base,from,to}};
    const a=A.stats(A.filter(d.records,parse('a'))),b=A.stats(A.filter(d.records,parse('b')));return json(res,200,{a,b,delta:{actions:b.actions-a.actions,participants:b.participants-a.participants,cities:b.cities-a.cities},percent:{actions:a.actions?(b.actions-a.actions)/a.actions*100:null,participants:a.participants?(b.participants-a.participants)/a.participants*100:null}});
   }
+  if(u.pathname==='/api/consolidated'||u.pathname==='/api/consolidated/export'){
+   const result=C.select(d,f,p);
+   if(u.pathname==='/api/consolidated')return json(res,200,result);
+   const format=p.get('format')||'csv',table=C.exportTable(result,p),filename='relacao-consolidada-'+f.type;
+   if(format==='pdf')return send(res,200,report(d,f,[],'action',table,result.summary),'text/html; charset=utf-8');
+   if(format==='xlsx')return send(res,200,workbook(table),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',{'Content-Disposition':'attachment; filename="'+filename+'.xlsx"'});
+   if(format==='csv')return send(res,200,'\uFEFF'+table.map(r=>r.map(csv).join(';')).join('\r\n'),'text/csv; charset=utf-8',{'Content-Disposition':'attachment; filename="'+filename+'.csv"'});
+   throw Error('Formato inválido');
+  }
   if(['/api/actions','/api/table','/api/export','/api/export.csv'].includes(u.pathname)){
    const by=p.get('by')||(u.pathname==='/api/actions'?'action':'region');let rows=A.table(d,f,by);
    const q=A.fold(p.get('q'));if(q)rows=rows.filter(r=>A.fold([r.name,r.id,r.ug,r.city,r.kitchenRaw,r.venue,r.address].join(' ')).includes(q));
@@ -80,7 +91,7 @@ const server=http.createServer(async(req,res)=>{
    if(u.pathname==='/api/table'||u.pathname==='/api/actions'){const size=Math.max(10,Math.min(100,Number(p.get('size'))||25)),page=Math.max(1,Number(p.get('page'))||1);return json(res,200,{rows:rows.slice((page-1)*size,page*size),total:rows.length,page,size,summary:A.stats(A.filter(d.records,f))})}
    const format=p.get('format')||'csv',table=tabular(d,rows,by);
    if(format==='pdf')return send(res,200,report(d,f,rows,by),'text/html; charset=utf-8');
-   if(format==='xlsx'){const out=spawnSync(python,[path.join(root,'scripts/export-xlsx.py')],{input:JSON.stringify(table),maxBuffer:20*1024*1024,timeout:20000});if(out.status!==0)return json(res,500,{error:'Falha na exportação Excel'});return send(res,200,out.stdout,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',{'Content-Disposition':'attachment; filename="qualificacao-renda.xlsx"'})}
+   if(format==='xlsx')return send(res,200,workbook(table),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',{'Content-Disposition':'attachment; filename="qualificacao-renda.xlsx"'});
    if(format!=='csv')throw Error('Formato inválido');return send(res,200,'\uFEFF'+table.map(r=>r.map(csv).join(';')).join('\r\n'),'text/csv; charset=utf-8',{'Content-Disposition':'attachment; filename="qualificacao-renda.csv"'})
   }
   return json(res,404,{error:'Endpoint inexistente'});

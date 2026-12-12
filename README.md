@@ -80,8 +80,12 @@ git commit -m "data: versionar base consolidada"
 git push origin main
 ```
 
-A flag --baseline é para a versão inicial de 2024–2026; para uma atualização de quantitativos, execute a importação sem ela, usando as fontes e os resumos correspondentes. As planilhas brutas continuam ignoradas pelo Git. Após o push, a Vercel recebe a nova versão da base pelo deploy automático. O endpoint /api/status deve retornar ready: true. A exportação Excel ainda depende do Python no servidor local; CSV e impressão funcionam com Node.
+A flag --baseline é para a versão inicial de 2024–2026; para uma atualização de quantitativos, execute a importação sem ela, usando as fontes e os resumos correspondentes. As planilhas brutas continuam ignoradas pelo Git. Após o push, a Vercel recebe a nova versão da base pelo deploy automático. O endpoint /api/status deve retornar ready: true. Excel, CSV e impressão funcionam com Node.js.
 
 ### Artes institucionais
 
 As imagens originais do projeto e dos parceiros estão versionadas em `public/assets/institutional/`, independentes da pasta privada e das planilhas. O teste de integração verifica a entrega das duas imagens via HTTP no modo Vercel. Não é necessário copiar imagens manualmente.
+
+## Relação consolidada de ações
+
+As três abas analíticas têm uma tabela independente, sem paginação, com cabeçalho fixo, rolagem interna, tela cheia, pesquisa, ordenação de todas as colunas e seleção de colunas persistida por aba. O endpoint /api/consolidated retorna todos os registros do recorte e os totais após a pesquisa. /api/consolidated/export exporta o mesmo recorte, ordem e colunas escolhidas, em CSV, XLSX ou HTML de impressão (salvar como PDF). A geração de Excel de ambas as tabelas agora é nativa em Node.js, sem Python no deploy; Python continua necessário apenas para importar as planilhas de origem localmente.
