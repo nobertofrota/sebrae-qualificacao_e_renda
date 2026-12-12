@@ -20,7 +20,7 @@ data/raw/
   TRILHAS_RESUMOS_COM_2024.xlsx
 ```
 
-As fontes brutas e a base normalizada são ignoradas pelo Git por conterem informações operacionais. Não há dados fictícios em produção. Sem as fontes, a aba institucional permanece disponível, e as análises informam a ausência da base. O pacote privado é fornecido separadamente.
+As fontes brutas são ignoradas pelo Git. A base normalizada aprovada para publicação pode ser versionada em data/normalized/dataset.json e carregada sem as planilhas. Sem essa base, a aba institucional permanece disponível, e as análises informam a ausência dos dados. Não há dados fictícios em produção.
 
 ## Fonte e regras
 
@@ -38,7 +38,7 @@ As fontes brutas e a base normalizada são ignoradas pelo Git por conterem infor
 
 Substitua o conjunto de cinco planilhas atualizado; a API verifica mudanças e tenta reimportar. Se a conciliação falhar, mantém a última base válida. Consulte `data/audit/last-import.json` e o indicador de qualidade. Para evitar leituras intermediárias, substitua os arquivos em conjunto e execute `npm run import`.
 
-O servidor inicia em 127.0.0.1. Para publicar em rede, defina HOST=0.0.0.0, DASHBOARD_USER e DASHBOARD_PASSWORD e utilize HTTPS no proxy reverso. Não publique planilhas detalhadas nem dataset em repositório público. A autenticação básica protege também os endpoints de detalhe, auditoria e exportação. Adote controle institucional de acesso antes da publicação.
+O servidor inicia em 127.0.0.1. Para publicar em rede, defina HOST=0.0.0.0, DASHBOARD_USER e DASHBOARD_PASSWORD e utilize HTTPS no proxy reverso. Não publique planilhas brutas ou informações pessoais ou sigilosas. A base normalizada só deve ser versionada após aprovação para divulgação. A autenticação básica protege também os endpoints de detalhe, auditoria e exportação. Adote controle institucional de acesso antes da publicação.
 
 CSV e Excel (.xlsx) são gerados no servidor. PDF: relatório HTML de impressão, com opção de salvar como PDF no navegador. Exportações respeitam filtros, agrupamento, pesquisa e ordenação (todas as páginas).
 
@@ -67,14 +67,17 @@ A cobertura acumulada apresenta municípios distintos, percentual sobre os 184 m
 A seção de metas apresenta o realizado, a meta, o percentual real e a diferença em unidades originais. As barras têm limite visual de 100%, sem limitar o percentual ou o excedente. O status diferencia superação, cumprimento exato e cumprimento parcial; os limiares visuais de 95% e 80% não são avaliações do cronograma.
 
 
-## Deploy na Vercel (dados privados)
+## Deploy na Vercel com base versionada
 
-A aba institucional funciona sem a base detalhada e não exibe instruções de instalação. As abas analíticas retornam indisponibilidade (não zero) quando a base não está configurada. Não publique as planilhas ou o dataset no GitHub público.
+O arquivo `data/normalized/dataset.json` deve acompanhar o código no Git. É o único arquivo de dados necessário para o painel; não é preciso criar Blob, banco, variáveis de ambiente ou executar Python no deploy. O servidor valida o JSON e o carrega no início da instância. A publicação é feita com os dados aprovados para divulgação; não inclua informações pessoais ou sigilosas. A autenticação via DASHBOARD_PASSWORD permanece opcional na Vercel.
 
-1. Localmente, com as cinco fontes, execute `npm run import -- --baseline` para gerar `data/normalized/dataset.json`.
-2. No painel Vercel, crie um armazenamento Blob **privado** e conecte ao projeto. Envie apenas o dataset normalizado para esse armazenamento.
-3. Em Settings > Environment Variables, configure `DATASET_BLOB_URL` com a URL privada exata do arquivo e `BLOB_READ_WRITE_TOKEN` com o token do armazenamento (se não foi adicionado automaticamente). Configure também `DASHBOARD_USER` (opcional, padrão sebrae) e `DASHBOARD_PASSWORD` (obrigatório para servir a base na nuvem). Não use prefixo público nas variáveis.
-4. Faça um novo deploy e entre com as credenciais. O servidor carrega o JSON por HTTPS e valida o cadastro e registros. Não executa o importador no ambiente serverless. A leitura é renovada a cada 60 segundos por instância; se falhar, a última base válida em memória permanece disponível.
-5. Para atualizar, gere novamente o JSON localmente, substitua o Blob ou configure a nova URL e redeploy.
+Para publicar ou atualizar os dados, execute no computador com as fontes originais:
 
-O endpoint /api/status informa o estado da base. O endpoint de auditoria não contém a auditoria de origem se apenas o JSON normalizado foi enviado. A exportação Excel ainda depende do Python no servidor local; CSV e impressão funcionam com Node. Não foi necessário alterar o deploy existente nem tornar dados públicos.
+```bash
+npm run import -- --baseline
+git add data/normalized/dataset.json
+git commit -m "data: versionar base consolidada"
+git push origin main
+```
+
+A flag --baseline é para a versão inicial de 2024–2026; para uma atualização de quantitativos, execute a importação sem ela, usando as fontes e os resumos correspondentes. As planilhas brutas continuam ignoradas pelo Git. Após o push, a Vercel recebe a nova versão da base pelo deploy automático. O endpoint /api/status deve retornar ready: true. A exportação Excel ainda depende do Python no servidor local; CSV e impressão funcionam com Node.

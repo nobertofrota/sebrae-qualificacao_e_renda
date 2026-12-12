@@ -3,6 +3,7 @@ data/normalized/*
 data/audit/*
 !data/raw/.gitkeep
 !data/normalized/.gitkeep
+!data/normalized/dataset.json
 !data/audit/.gitkeep
 public/assets/private/
 .env

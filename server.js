@@ -1,38 +1,23 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process');
 const A=require('./src/analytics');
-const {fetchDataset}=require('./src/private-dataset');
+const {validateDataset}=require('./src/private-dataset');
 const root=__dirname,raw=path.join(root,'data/raw'),dataset=path.join(root,'data/normalized/dataset.json'),audit=path.join(root,'data/audit/last-import.json'),pub=path.join(root,'public');
 const institution=require('./data/institutional.json');
 const host=process.env.HOST||'127.0.0.1',password=process.env.DASHBOARD_PASSWORD||'',user=process.env.DASHBOARD_USER||'sebrae';
 const python=process.env.PYTHON||'python3';
-const cloud=Boolean(process.env.VERCEL)||Boolean(process.env.DATASET_BLOB_URL);
-let current=null,signature='',importError='',lastCheck=0,mapCache=null,cloudPending=null,cloudChecked=0;
-function load(){if(fs.existsSync(dataset)){const d=JSON.parse(fs.readFileSync(dataset,'utf8'));if(!Array.isArray(d.records)||!Array.isArray(d.cities))throw Error('Base normalizada inválida');current=d}}
-function version(){return fs.readdirSync(raw).filter(x=>x.endsWith('.xlsx')).sort().map(x=>{const s=fs.statSync(path.join(raw,x));return x+':'+s.size+':'+s.mtimeMs}).join('|')}
+const cloud=Boolean(process.env.VERCEL);
+let current=null,signature='',importError='',lastCheck=0,mapCache=null;
+function load(){if(fs.existsSync(dataset)){current=validateDataset(JSON.parse(fs.readFileSync(path.join(__dirname,'data/normalized/dataset.json'),'utf8')));importError=''}}
+function version(){if(!fs.existsSync(raw))return '';return fs.readdirSync(raw).filter(x=>x.endsWith('.xlsx')).sort().map(x=>{const s=fs.statSync(path.join(raw,x));return x+':'+s.size+':'+s.mtimeMs}).join('|')}
 function refresh(force=false){if(!force&&Date.now()-lastCheck<1500)return;lastCheck=Date.now();
  try{const sig=version();if(!force&&sig===signature)return;signature=sig;
   if(sig){const out=spawnSync(python,[path.join(root,'scripts/import-data.py')],{encoding:'utf8',timeout:30000});if(out.status!==0){importError='Importação não publicada. Verifique data/audit/last-import.json e os arquivos de origem.';console.error(out.stderr||out.error);return}load();importError=''}else if(!current)importError='Copie as cinco fontes para data/raw e execute npm run import.';
  }catch(e){importError='Falha ao verificar a base. A última versão válida foi mantida.';console.error(e.message)}}
-async function refreshCloud(){
- if(cloudPending)return cloudPending;
- if(cloudChecked&&Date.now()-cloudChecked<60000)return;
- cloudChecked=Date.now();
- cloudPending=(async()=>{
-  try{
-   if(!process.env.DATASET_BLOB_URL){if(!current)importError='Base de dados não configurada.';return}
-   // O Blob é privado, mas a API também precisa de autenticação antes de servir dados operacionais.
-   if(!password)throw Error('Configure DASHBOARD_PASSWORD antes de disponibilizar dados operacionais na nuvem.');
-   current=await fetchDataset(process.env.DATASET_BLOB_URL,process.env.BLOB_READ_WRITE_TOKEN);
-   importError='';
-  }catch(e){importError=current?'A última base válida foi mantida.':'Base de dados indisponível.';console.error('[dataset]',e.message)}
- })();
- try{await cloudPending}finally{cloudPending=null}
-}
+// A base versionada integra o deploy; a Vercel não executa importação ou grava arquivos.
 if(cloud){
- // Não executar Python nem escrever no filesystem somente leitura de funções serverless.
- // Dados locais no ambiente cloud só são carregados com proteção de acesso configurada.
- if(password){try{load()}catch(e){console.error('[dataset]',e.message)}}
+ try{load();if(!current)importError='Base de dados não incluída no deploy.'}
+ catch(e){importError='Base de dados inválida.';console.error('[dataset]',e.message)}
 }else{load();refresh(true)}
 
 const eq=(a,b)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&crypto.timingSafeEqual(x,y)};
@@ -65,7 +50,7 @@ const server=http.createServer(async(req,res)=>{
  if(!auth(req,res))return;
  try{const u=new URL(req.url,'http://localhost'),p=u.searchParams;if(req.method!=='GET')return json(res,405,{error:'Método não permitido'});
  if(u.pathname.startsWith('/api/')){
-  if(cloud)await refreshCloud();else refresh();
+  if(!cloud)refresh();
   if(u.pathname==='/api/status')return json(res,200,{ready:!!current,warning:importError,meta:current?.meta||null});
   if(u.pathname==='/api/map'){try{return json(res,200,await geographic())}catch(e){return json(res,503,{error:'Malha geográfica indisponível. Use a distribuição territorial.'})}}
   if(u.pathname==='/api/overview'){
