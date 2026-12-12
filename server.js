@@ -16,8 +16,8 @@ function refresh(force=false){if(!force&&Date.now()-lastCheck<1500)return;lastCh
  }catch(e){importError='Falha ao verificar a base. A última versão válida foi mantida.';console.error(e.message)}}
 // A base versionada integra o deploy; a Vercel não executa importação ou grava arquivos.
 if(cloud){
- try{load();if(!current)importError='Base de dados não incluída no deploy.'}
- catch(e){importError='Base de dados inválida.';console.error('[dataset]',e.message)}
+ try{current=validateDataset(require('./data/normalized/dataset.json'));importError=''}
+ catch(e){importError=e.code==='MODULE_NOT_FOUND'?'Base de dados não incluída no deploy.':'Base de dados inválida.';console.error('[dataset]',e.message)}
 }else{load();refresh(true)}
 
 const eq=(a,b)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&crypto.timingSafeEqual(x,y)};

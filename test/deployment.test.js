@@ -1,0 +1,36 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {validateDataset}=require('../src/private-dataset');
+const dataset=require('../data/normalized/dataset.json');
+const analytics=require('../src/analytics');
+test('base versionada é completa e contém os dados oficiais',()=>{
+ validateDataset(dataset);
+ const s=analytics.stats(dataset.records);
+ assert.deepEqual([s.actions,s.participants,s.seminars,s.seminarParticipants,s.trails,s.trailParticipants,s.cities,s.regions],[1514,28001,773,14435,741,13566,170,12]);
+ const expected={'seminario:2024':[63,1266],'seminario:2025':[427,8264],'seminario:2026':[283,4905],'trilha:2024':[52,795],'trilha:2025':[409,7664],'trilha:2026':[280,5107]};
+ for(const [key,values] of Object.entries(expected)){
+  const [type,year]=key.split(':');
+  const rows=dataset.records.filter(r=>r.type===type&&r.year===Number(year));
+  assert.deepEqual([rows.length,rows.reduce((n,r)=>n+r.participants,0)],values);
+ }
+ assert.ok(!dataset.records.some(r=>r.ugId==='#ref!'));
+});
+test('modo Vercel carrega todas as abas sem Blob ou senha',async()=>{
+ process.env.VERCEL='1';
+ delete process.env.DASHBOARD_PASSWORD;
+ delete process.env.DATASET_BLOB_URL;
+ delete process.env.BLOB_READ_WRITE_TOKEN;
+ const server=require('../server');
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
+ try{
+  const base='http://127.0.0.1:'+server.address().port;
+  const get=async path=>{const r=await fetch(base+path);assert.equal(r.status,200,path);return r.json()};
+  assert.equal((await get('/api/status')).ready,true);
+  assert.equal((await get('/api/overview')).summary.actions,1514);
+  for(const [type,actions,participants] of [['all',1514,28001],['seminario',773,14435],['trilha',741,13566]]){
+   const d=await get('/api/dashboard?type='+type);
+   assert.equal(d.summary.actions,actions);
+   assert.equal(d.summary.participants,participants);
+  }
+ }finally{server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve))}
+});
