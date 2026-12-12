@@ -57,3 +57,7 @@ Identidade visual e header adaptados do dashboard Prêmio Sebrae.
 ### Escala do mapa
 
 Cobertura é binária. Ações e participações usam até cinco classes por quantis dos municípios com valores positivos no recorte; empates não são divididos. A legenda informa limites numéricos e quantidade de municípios em cada classe. A cor cinza significa ausência de ações no recorte; zero participações com ação é uma categoria própria. As faixas mudam com os filtros, portanto não representam uma escala absoluta comparável entre recortes. A malha é confrontada com os 184 IDs municipais antes da renderização; em caso de divergência, a lista territorial permanece disponível.
+
+### Filtros e mapa
+
+Os filtros usam o componente MultiSelect compartilhado, com pesquisa sem acentos, checkboxes e aplicação em lote. O mapa mostra tooltip com dados do município no recorte, inclusive zero para municípios sem ações. Erros de fórmulas Excel em campos textuais opcionais são tratados como ausentes, com célula e valor registrados na auditoria. A ação e sua contagem são preservadas. Após atualizar o código, execute `npm run import -- --baseline` para regenerar a base local e reinicie o servidor.

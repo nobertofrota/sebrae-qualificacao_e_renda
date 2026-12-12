@@ -61,8 +61,22 @@ function overviewView(){
  if(s)drawMap(o.coverage,'overview');
 }
 function options(field){let rows=data.facets[field]||[],chosen=state[field];let set=new Set(rows.map(r=>String(r.id)));rows=[...rows,...chosen.filter(x=>!set.has(String(x))).map(x=>({id:x,name:x+' (sem registros no recorte)'}))];return rows}
-function multi(field){let arr=state[field],ops=options(field),selected=arr.map(String);return '<label>'+esc(fieldNames[field])+'<select multiple size="3" data-field="'+field+'" aria-label="'+esc(fieldNames[field])+'">'+ops.map(o=>'<option value="'+esc(o.id)+'" '+(selected.includes(String(o.id))?'selected':'')+'>'+esc(o.name)+'</option>').join('')+'</select><small>'+(!arr.length?'Todos':arr.length+' selecionado(s)')+'</small></label>'}
-function filtersView(){return '<section class="panel"><div class="section-heading"><div><p class="eyebrow">EXPLORAÇÃO</p><h2>Filtros globais</h2><p class="data-label">Selecione vários valores com Ctrl/Cmd; sem seleção = todos. Os filtros se cruzam.</p></div>'+btn('Limpar filtros','reset')+'</div><div class="period-controls">'+[['total','Período total'],['specific','Ano específico'],['range','Intervalo']].map(([v,l])=>btn(l,'mode',v,'seg '+(state.mode===v?'active':''))).join('')+'</div><div class="filters">'+(state.mode==='specific'?multi('years'):state.mode==='range'?'<label>De<input type="month" data-field="from" value="'+esc(state.from)+'"></label><label>Até<input type="month" data-field="to" value="'+esc(state.to)+'"></label>':'')+['months','regions','cities','ugs','kitchens'].map(multi).join('')+'</div><div class="chips">'+Object.entries(fieldNames).flatMap(([k,l])=>state[k].filter(()=>k!=='years'||state.mode==='specific').map(v=>'<button class="chip" data-action="remove" data-field="'+k+'" data-value="'+en(v)+'">'+esc(l+': '+(options(k).find(x=>String(x.id)===String(v))?.name||v))+' ×</button>')).join('')+'</div></section>'}
+const placeholders={years:'Todos os anos',months:'Todos os meses',regions:'Todas as regionais',cities:'Todos os municípios',ugs:'Todas as UGs',kitchens:'Todas as cozinhas'};
+function multi(field){return FilterSelect.MultiSelect.markup(field,fieldNames[field],options(field),state[field],placeholders[field])}
+function applySelection(k,values){
+ const next=values.map(String);if(FilterSelect.same(state[k].map(String),next))return;
+ state[k]=next;
+ if(k==='regions'){state.cities=[];state.ugs=[];state.kitchens=[]}
+ if(k==='cities'){state.ugs=[];state.kitchens=[];if(next.length)state.regions=[...new Set(data.cities.filter(x=>next.includes(x.id)).map(x=>x.region))]}
+ if(k==='ugs')state.kitchens=[];
+ state.page=1;state.profile=null;refresh()
+}
+function bindMultiSelect(){for(const el of document.querySelectorAll('[data-multiselect]')){const field=el.dataset.multiselect;new FilterSelect.MultiSelect(el,{options:options(field),selected:state[field],onApply:values=>applySelection(field,values)})}}
+function filtersView(){
+ const active=Object.entries(fieldNames).filter(([k])=>(k!=='years'||state.mode==='specific')&&state[k].length);
+ const chips=active.flatMap(([k,l])=>state[k].length<=2?state[k].map(v=>'<button class="chip" data-action="remove" data-field="'+k+'" data-value="'+en(v)+'">'+esc(l+': '+(options(k).find(x=>String(x.id)===String(v))?.name||v))+' ×</button>'):['<button class="chip" data-action="clearField" data-field="'+k+'">'+esc(l+': '+state[k].length+' selecionados')+' ×</button>']).join('');
+ return '<section class="panel compact-filters"><div class="section-heading"><div><p class="eyebrow">EXPLORAÇÃO</p><h2>Filtros globais</h2></div>'+btn('Limpar filtros','reset')+'</div><div class="filter-period-row"><div class="period-controls">'+[['total','Período total'],['specific','Ano específico'],['range','Intervalo']].map(([v,l])=>btn(l,'mode',v,'seg '+(state.mode===v?'active':''))).join('')+'</div>'+(state.mode==='specific'?'<div class="filter-year">'+multi('years')+'</div>':state.mode==='range'?'<div class="filter-range"><label>De<input type="month" data-field="from" value="'+esc(state.from)+'"></label><label>Até<input type="month" data-field="to" value="'+esc(state.to)+'"></label></div>':'')+'</div><div class="filters filter-main">'+['months','regions','cities','ugs','kitchens'].map(multi).join('')+'</div><div class="filter-status">'+(active.length?'<div class="chips">'+chips+'</div>':'<span class="muted">Nenhum filtro de seleção aplicado · '+(state.mode==='range'?'Intervalo selecionado':'Exibindo todos os resultados do período')+'</span>')+'</div></section>'
+}
 function heat(rows,timeline){const keys=timeline.map(x=>x.id),m=Math.max(1,...rows.flatMap(r=>r.months.map(v=>v[state.metric])));if(!keys.length)return '<p class="empty">Nenhum período.</p>';
  return '<div class="table-scroll"><table class="heat"><thead><tr><th>Regional</th>'+keys.map(x=>'<th>'+esc(months[+x.slice(5)-1]+'/'+x.slice(2,4))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td>'+keys.map(k=>{const v=r.months.find(x=>x.id===k)?.[state.metric]||0;return '<td style="background:rgba(0,102,179,'+(.04+.78*v/m)+');color:'+(v/m>.65?'white':'inherit')+'"><button data-action="heat" data-region="'+en(r.id)+'" data-value="'+en(k)+'" title="'+esc(r.name+' · '+k+' · '+fmt(v))+'">'+fmt(v)+'</button></td>'}).join('')+'</tr>').join('')+'</tbody></table></div><p class="muted">Clique numa célula para filtrar região e mês. Zero indica nenhuma ação registrada no recorte.</p>'
 }
@@ -72,7 +86,7 @@ function profileView(){if(!state.profile)return panel('Perfil analítico','<p cl
  if(!profileData)return panel('Perfil analítico','<p class="loading">Carregando perfil...</p>','','profile');
  const p=profileData,s=p.summary;return panel(p.profile.name,'<div class="controls">'+btn('Aplicar ao painel','applyProfile')+btn('Fechar perfil','closeProfile')+'</div><div class="summary-strip"><div><small>Ações</small><strong>'+fmt(s.actions)+'</strong></div><div><small>Participações</small><strong>'+fmt(s.participants)+'</strong></div><div><small>Seminários</small><strong>'+fmt(s.seminars)+'</strong></div><div><small>Trilhas</small><strong>'+fmt(s.trails)+'</strong></div></div>'+chart(p.annual,'bar','year')+'<p class="muted">'+fmt(s.cities)+' municípios · '+fmt(s.ugs)+' UGs identificadas · '+fmt(s.kitchens)+' cozinhas identificadas</p>'+btn('Ver ações individuais','profileActions')+(p.ugs.length?'<h3>UGs no perfil</h3>'+bars(p.ugs,'ug',5):'')+(p.kitchens.length?'<h3>Cozinhas no perfil</h3>'+bars(p.kitchens,'kitchen',5):''),'Perfil no recorte atual · '+p.profile.by,'profile')}
 function comparisonView(){return panel('Comparar períodos','<div class="comparison">'+Object.entries(state.compare).map(([k,v])=>'<label>'+({aFrom:'Período A · início',aTo:'Período A · fim',bFrom:'Período B · início',bTo:'Período B · fim'}[k])+'<input type="month" data-compare="'+k+'" value="'+esc(v)+'"></label>').join('')+'</div><div class="controls" style="margin-top:12px">'+btn('Comparar','compare')+'</div><div id="comparisonResult"><p class="muted">Selecione intervalos. A comparação mantém os filtros territoriais e de modalidade, substituindo os filtros temporais.</p></div>','Análise independente do intervalo temporal global.')}
-function analyticView(){const s=data.summary;const all=state.tab==='all';const k=[kpi('Total de ações',s.actions,'No recorte atual','blue'),kpi('Participações',s.participants,'Não pessoas únicas'),kpi('Municípios atendidos',s.cities,'De 184 no cadastro'),kpi('Regionais atendidas',s.regions,'De 12 escritórios')];
+function analyticView(){FilterSelect.MultiSelect.closeActive();hideMapTooltip();const s=data.summary;const all=state.tab==='all';const k=[kpi('Total de ações',s.actions,'No recorte atual','blue'),kpi('Participações',s.participants,'Não pessoas únicas'),kpi('Municípios atendidos',s.cities,'De 184 no cadastro'),kpi('Regionais atendidas',s.regions,'De 12 escritórios')];
  if(all)k.push(kpi('Seminários',s.seminars,fmt(s.seminarParticipants)+' participações','blue'),kpi('Trilhas',s.trails,fmt(s.trailParticipants)+' participações','green'));
  k.push(kpi('Média por ação',s.average,'Participações / ações'),kpi('UGs identificadas',s.ugs,'Exclui não informado'),kpi('Cozinhas identificadas',s.kitchens,'Nomes normalizados conservadoramente'));
  const target=state.tab==='seminario'?714:724;if(!all)k.push(kpi('Ações do recorte / meta global',s.actions/target*100,'% · Meta repactuada do triênio'));
@@ -84,7 +98,7 @@ function analyticView(){const s=data.summary;const all=state.tab==='all';const k
  panel('Municípios em destaque',bars(data.cities,'city',12),'12 maiores no indicador selecionado.')+panel('Cobertura acumulada',coverageChart(data.coverage),'Municípios distintos no recorte.')+
  panel('Distribuição por unidade gerenciadora',bars(data.ugs,'ug',10),'10 maiores · use a tabela para ver todos.')+panel('Cozinhas participantes',bars(data.kitchens,'kitchen',10),'10 maiores · vínculos podem se sobrepor.')+
  panel('Matriz regional × mês',heat(data.heat,data.timeline),'Concentração temporal e territorial.','span2')+continuityView()+profileView()+comparisonView()+'</div><section class="panel" style="margin-top:16px" id="tableSection"><div class="section-heading"><div><h2>Tabela analítica</h2><p class="data-label">Agrupe, pesquise, ordene e exporte o recorte completo.</p></div><div class="actions"><a class="secondary" id="csvLink">CSV</a><a class="secondary" id="xlsxLink">Excel</a><a class="secondary" target="_blank" rel="noopener" id="pdfLink">PDF / imprimir</a></div></div><div class="controls"><label>Agrupar por<select data-field="group">'+[['region','Regional'],['city','Município'],['ug','UG'],['kitchen','Cozinha'],['year','Ano'],['month','Mês'],['action','Ação individual']].map(([v,l])=>'<option value="'+v+'" '+(state.group===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label><label>Pesquisar<input type="search" id="tableSearch" placeholder="Pesquisar no recorte..." value="'+esc(state.q)+'"></label><label>Linhas<select data-field="size">'+[10,25,50,100].map(v=>'<option '+(state.size===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div><div id="tableContent" class="loading">Carregando registros...</div></section>';
- drawMap(data.cities,'analytics');loadTable();if(compareData)renderCompare();
+ bindMultiSelect();drawMap(data.cities,'analytics');loadTable();if(compareData)renderCompare();
 }
 function mapLegend(scale){
  const entry=(color,label,count)=>'<div class="map-legend-item"><span class="map-swatch" style="background:'+color+'"></span><span>'+esc(label)+'</span><small>'+fmt(count)+' mun.</small></div>';
@@ -97,7 +111,29 @@ function mapLegend(scale){
  const title=scale.metric==='coverage'?'Cobertura territorial':scale.metric==='actions'?'Ações por município':'Participações por município';
  return '<div class="map-legend" aria-label="Legenda do mapa"><h3>'+title+'</h3><div class="map-legend-grid">'+items+'</div><p class="muted">'+(scale.metric==='coverage'?'Municípios atendidos e não atendidos no recorte.':'Até cinco faixas por quantis dos valores positivos; empates mantêm a mesma cor. A escala é recalculada com os filtros e não é fixa entre recortes.')+'</p></div>';
 }
-async function drawMap(rows,mode){const el=$('#mapHolder');if(!el)return;const drawFallback=()=>{if(!el.isConnected)return;el.className='map-fallback';el.innerHTML='<p class="muted">Malha geográfica indisponível. Selecione um município pela lista territorial.</p>'+rows.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(r=>'<button data-action="'+(mode==='overview'?'overviewCity':'drill')+'" data-dimension="city" data-value="'+en(r.id)+'">'+esc(r.name)+' · '+fmt(r.actions)+' ações</button>').join('')};
+function hideMapTooltip(){const t=$('#tooltip');if(t)t.hidden=true}
+function placeMapTooltip(x,y){const t=$('#tooltip');if(t.hidden)return;const margin=10,offset=16,r=t.getBoundingClientRect();t.style.left=Math.max(margin,Math.min(x+offset,innerWidth-r.width-margin))+'px';t.style.top=Math.max(margin,Math.min(y+offset,innerHeight-r.height-margin))+'px'}
+function bindMapTooltip(el,rows,mode){
+ const lookup=new Map(rows.map(r=>[r.id,r])),tip=$('#tooltip');if(!tip)return;
+ const show=(target,x,y)=>{const r=lookup.get(de(target.dataset.value));if(!r)return;
+ const region=(data?.regions||[]).find(g=>g.id===r.region)?.name||r.region||'';
+ const all=mode==='overview'||state.tab==='all';
+ const lines=[['Ações',r.actions],['Participações',r.participants]];
+ if(all)lines.push(['Seminários',r.seminars],['Part. em seminários',r.seminarParticipants],['Trilhas',r.trails],['Part. em trilhas',r.trailParticipants]);
+ lines.push(['Média por ação',r.average]);
+ tip.className='map-tooltip';tip.innerHTML='<strong>'+esc(r.name)+'</strong>'+(region?'<small>'+esc(region)+'</small>':'')+'<div class="map-tooltip-status">'+(r.actions?'Município atendido':'Sem ações no recorte')+'</div><div class="map-tooltip-values">'+lines.map(([k,v])=>'<div><span>'+esc(k)+'</span><b>'+esc(fmt(v))+'</b></div>').join('')+'</div><small>Clique para filtrar</small>';
+ tip.hidden=false;placeMapTooltip(x,y)
+ };
+ for(const target of el.querySelectorAll('.map path[data-value], .map-fallback button[data-value]')){
+  target.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')show(target,e.clientX,e.clientY)});
+  target.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')placeMapTooltip(e.clientX,e.clientY)});
+  target.addEventListener('pointerleave',hideMapTooltip);
+  target.addEventListener('focus',()=>{const b=target.getBoundingClientRect();show(target,b.left+b.width/2,b.top+b.height/2)});
+  target.addEventListener('blur',hideMapTooltip);target.addEventListener('click',hideMapTooltip);
+ }
+}
+window.addEventListener('scroll',hideMapTooltip,true);window.addEventListener('resize',hideMapTooltip);
+async function drawMap(rows,mode){hideMapTooltip();const el=$('#mapHolder');if(!el)return;const drawFallback=()=>{if(!el.isConnected)return;el.className='map-fallback';el.innerHTML='<p class="muted">Malha geográfica indisponível. Selecione um município pela lista territorial.</p>'+rows.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(r=>'<button data-action="'+(mode==='overview'?'overviewCity':'drill')+'" data-dimension="city" data-value="'+en(r.id)+'">'+esc(r.name)+' · '+fmt(r.actions)+' ações</button>').join('');bindMapTooltip(el,rows,mode)};
  try{if(!geoPromise)geoPromise=api('/api/map').catch(e=>{geoPromise=null;throw e});const geo=await geoPromise;if(!el.isConnected)return;
  const pts=geo.features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates.flat():f.geometry.coordinates.flat(2));if(!pts.length)throw Error('Malha vazia');
  const [minX,maxX,minY,maxY]=pts.reduce((a,p)=>[Math.min(a[0],p[0]),Math.max(a[1],p[0]),Math.min(a[2],p[1]),Math.max(a[3],p[1])],[Infinity,-Infinity,Infinity,-Infinity]);
@@ -108,8 +144,8 @@ async function drawMap(rows,mode){const el=$('#mapHolder');if(!el)return;const d
  const action=mode==='overview'?'overviewCity':'drill';let paths=geo.features.map(f=>{let key=f.properties.city,r=lookup.get(key);let poly=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
  let d=poly.map(p=>p.map(ring=>ring.map((pt,i)=>(i?'L':'M')+x(pt[0]).toFixed(1)+' '+y(pt[1]).toFixed(1)).join('')+'Z').join('')).join('');
  let fill=mapScale.colorFor(r);
- return '<path d="'+d+'" fill="'+fill+'" fill-rule="evenodd" tabindex="0" role="button" data-action="'+action+'" data-dimension="city" data-value="'+en(key)+'" aria-label="'+esc(r.name+', '+fmt(r.actions)+' ações, '+fmt(r.participants)+' participações')+'"><title>'+esc(r.name+' · '+fmt(r.actions)+' ações · '+fmt(r.participants)+' participações')+'</title></path>'}).join('');
- el.className='';el.innerHTML='<svg class="map" viewBox="0 0 '+w+' '+h+'" aria-label="Mapa municipal do Ceará">'+paths+'</svg>'+mapLegend(mapScale)+'<p class="muted">Fonte cartográfica: IBGE · Passe o cursor ou navegue com Tab para consultar os valores exatos. Clique para filtrar.</p>';
+ return '<path d="'+d+'" fill="'+fill+'" fill-rule="evenodd" tabindex="0" role="button" data-action="'+action+'" data-dimension="city" data-value="'+en(key)+'" aria-label="'+esc(r.name+', '+fmt(r.actions)+' ações, '+fmt(r.participants)+' participações')+'"></path>'}).join('');
+ el.className='';el.innerHTML='<svg class="map" viewBox="0 0 '+w+' '+h+'" aria-label="Mapa municipal do Ceará">'+paths+'</svg>'+mapLegend(mapScale)+'<p class="muted">Fonte cartográfica: IBGE · Passe o cursor ou navegue com Tab para consultar os valores exatos. Clique para filtrar.</p>';bindMapTooltip(el,rows,mode);
  }catch{drawFallback()}
 }
 function headers(){if(state.group==='action')return [['id','ID'],['type','Modalidade'],['year','Ano'],['month','Mês'],['region','Regional'],['city','Município'],['ug','UG'],['participants','Participações'],['detail','Detalhes']];return [['name','Nome'],['actions','Ações'],['participants','Participações'],...(state.tab==='all'?[['seminars','Seminários'],['seminarParticipants','Part. sem.'],['trails','Trilhas'],['trailParticipants','Part. trilhas']]:[]),['average','Média']]}
@@ -135,7 +171,7 @@ function drill(dim,id,force=false){state.page=1;compareData=null;profileData=nul
  }
  refresh()
 }
-async function refresh(){const token=++serial;renderTabs();compareData=null;main.setAttribute('aria-busy','true');main.innerHTML='<p class="loading">Atualizando indicadores...</p>';
+async function refresh(){FilterSelect.MultiSelect.closeActive();hideMapTooltip();const token=++serial;renderTabs();compareData=null;main.setAttribute('aria-busy','true');main.innerHTML='<p class="loading">Atualizando indicadores...</p>';
  try{if(state.tab==='overview'){const o=await api('/api/overview');if(token!==serial)return;overview=o;overviewView();$('#version').textContent='2024–2026 · Visão institucional'}
  else{const d=await api('/api/dashboard',query());if(token!==serial)return;data=d;
  if(state.profile){try{profileData=await api('/api/profile',query(state.profile));if(token!==serial)return}catch{profileData=null}}
@@ -152,7 +188,8 @@ document.addEventListener('click',async e=>{const tab=e.target.closest('[data-ta
  case 'retry':refresh();break;
  case 'reset':reset();refresh();break;
  case 'mode':state.mode=v;if(v!=='specific')state.years=[];state.page=1;refresh();break;
- case 'remove':state[b.dataset.field]=state[b.dataset.field].filter(x=>String(x)!==v);state.profile=null;state.page=1;refresh();break;
+ case 'remove':applySelection(b.dataset.field,state[b.dataset.field].filter(x=>String(x)!==v));break;
+ case 'clearField':applySelection(b.dataset.field,[]);break;
  case 'stage':state.stage=Number(v);overviewView();break;
  case 'metric':state.metric=v;analyticView();break;
  case 'mapMetric':state.mapMetric=v;if(state.tab==='overview')overviewView();else analyticView();break;

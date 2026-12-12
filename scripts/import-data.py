@@ -8,6 +8,19 @@ MONTHS=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','s
 EXPECTED={'seminario:2024':[63,1266],'seminario:2025':[427,8264],'seminario:2026':[283,4905],'trilha:2024':[52,795],'trilha:2025':[409,7664],'trilha:2026':[280,5107]}
 def clean(v): return ' '.join(str(v or '').split()).strip()
 def fold(v): return ''.join(c for c in unicodedata.normalize('NFD',clean(v).lower()) if not unicodedata.combining(c))
+EXCEL_ERRORS={'#REF!','#N/A','#N/A!','#VALUE!','#DIV/0!','#NAME?','#NUM!','#NULL!','#SPILL!','#CALC!','#GETTING_DATA','#GETTING_DATA!','#CONNECT!','#BLOCKED!','#UNKNOWN!','#FIELD!','#BUSY!','#PYTHON!','#DATA!','#ERROR!'}
+class SheetRow(dict):
+    def __init__(self):
+        super().__init__()
+        self.excel_errors=set()
+def is_excel_error(value):
+    return clean(value).upper() in EXCEL_ERRORS
+def optional_text(row,col,field,source,issues):
+    value=row.get(col,'')
+    if col in getattr(row,'excel_errors',set()) or is_excel_error(value):
+        issues.append({'type':'excel_cell_error','field':field,'value':value,'cell':col+str(source['row']),**source})
+        return ''
+    return value
 def city_key(v):
     k=fold(v).strip(' .')
     return {'canide':'caninde','s. goncalo do amarante':'sao goncalo do amarante','fortalez a':'fortaleza','pernaforte':'penaforte'}.get(k,k)
@@ -26,11 +39,13 @@ def xlsx(path):
             p=rel[s.attrib['{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id']]
             rows=[]
             for row in ET.fromstring(z.read(p if p.startswith('xl/') else 'xl/'+p)).findall('m:sheetData/m:row',NS):
-                d={}
+                d=SheetRow()
                 for c in row:
                     v=c.find('m:v',NS); typ=c.attrib.get('t')
                     val=ss[int(v.text)] if typ=='s' and v is not None else ''.join(x.text or '' for x in c.findall('.//m:t',NS)) if typ=='inlineStr' else v.text if v is not None else ''
-                    if val is not None and clean(val):d[re.sub(r'\d','',c.attrib['r'])]=clean(val)
+                    col=re.sub(r'\d','',c.attrib['r'])
+                    if typ=='e':d.excel_errors.add(col)
+                    if val is not None and clean(val):d[col]=clean(val)
                 rows.append((int(row.attrib['r']),d))
             yield s.attrib['name'],rows
 def excel_date(v):
@@ -87,7 +102,7 @@ def main():
                     # Continuação de texto em linhas quebradas; jamais vira ação.
                     if prev and set(r).issubset({'G','H','I','J'}):
                         for col,field in [('G','ug'),('H','kitchenRaw'),('I','venue'),('J','address')]:
-                            if col in r:prev[field]=clean(prev[field]+' '+r[col])
+                            if col in r:prev[field]=clean(prev[field]+' '+optional_text(r,col,field,{'file':paths[key].name,'sheet':sheet,'row':row},issues))
                         issues.append({'type':'continuation','sheet':sheet,'row':row})
                     elif 'K' in r and set(r)=={'K'}:pass
                     else:issues.append({'type':'ignored_non_action','sheet':sheet,'row':row})
@@ -112,14 +127,26 @@ def main():
                 seen.add(identity)
                 if start and (int(start[:4])!=y or int(start[5:7])!=m):issues.append({'type':'date_conflict','id':identity,'year':y,'month':m,'date':start,'sheet':sheet,'row':row})
                 if not start:issues.append({'type':'unparsed_period','id':identity,'sheet':sheet,'row':row,'period':raw})
-                if not r.get('B' if old else 'G'):issues.append({'type':'missing_ug','id':identity})
-                if not r.get('C' if old else 'H'):issues.append({'type':'missing_kitchen','id':identity})
                 rec={'id':identity,'sourceId':sourceid,'type':t,'year':y,'month':m,'city':ck,'region':catalog[ck]['region'],'participants':int(p),'countNature':'inscritos' if old and t=='seminario' else 'participantes','start':start,'end':end,'period':raw,'ug':r.get('B' if old else 'G',''),'kitchenRaw':r.get('C' if old else 'H',''),'venue':'' if old else r.get('I',''),'address':r.get('D' if old else 'J',''),'neighborhood':r.get('E','') if old and t=='seminario' else '','source':{'file':paths[key].name,'sheet':sheet,'row':row}}
+                fields={'ug':'B' if old else 'G','kitchenRaw':'C' if old else 'H','address':'D' if old else 'J'}
+                if not old:fields['venue']='I'
+                if old and t=='seminario':fields['neighborhood']='E'
+                for field,col in fields.items():
+                    rec[field]=optional_text(r,col,field,rec['source'],issues)
                 records.append(rec);prev=rec
     # Não dividir barras, vírgulas ou nomes compostos sem vínculo validado.
     for r in records:
         r['ugId']=fold(r['ug']) or None
-        r['kitchens']=[{'id':r['city']+'|'+fold(v),'name':v} for v in (clean(x) for x in r['kitchenRaw'].split(';')) if v]
+        kitchens=[]
+        for v in (clean(x) for x in r['kitchenRaw'].split(';')):
+            if is_excel_error(v):
+                issues.append({'type':'excel_cell_error','field':'kitchenRaw','value':v,**r['source']})
+            elif v:
+                kitchens.append(v)
+        r['kitchenRaw']='; '.join(kitchens) if any(is_excel_error(v) for v in r['kitchenRaw'].split(';')) else r['kitchenRaw']
+        r['kitchens']=[{'id':r['city']+'|'+fold(v),'name':v} for v in kitchens]
+        if not r['ugId']:issues.append({'type':'missing_ug','id':r['id']})
+        if not r['kitchens']:issues.append({'type':'missing_kitchen','id':r['id']})
     actual=totals(records,['type','city']);actual_regions=totals(records,['type','region'])
     for t in ('seminario','trilha'):
         reference={};ref_regions={}
