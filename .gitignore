@@ -8,3 +8,4 @@ public/assets/private/
 .env
 node_modules/
 __pycache__/
+LEIA-ME-DADOS.txt

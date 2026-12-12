@@ -89,7 +89,7 @@ function analyticView(){const s=data.summary;const all=state.tab==='all';const k
 async function drawMap(rows,mode){const el=$('#mapHolder');if(!el)return;const drawFallback=()=>{if(!el.isConnected)return;el.className='map-fallback';el.innerHTML='<p class="muted">Malha geográfica indisponível. Selecione um município pela lista territorial.</p>'+rows.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(r=>'<button data-action="'+(mode==='overview'?'overviewCity':'drill')+'" data-dimension="city" data-value="'+en(r.id)+'">'+esc(r.name)+' · '+fmt(r.actions)+' ações</button>').join('')};
  try{if(!geoPromise)geoPromise=api('/api/map').catch(e=>{geoPromise=null;throw e});const geo=await geoPromise;if(!el.isConnected)return;
  const pts=geo.features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates.flat():f.geometry.coordinates.flat(2));if(!pts.length)throw Error('Malha vazia');
- const minX=Math.min(...pts.map(p=>p[0])),maxX=Math.max(...pts.map(p=>p[0])),minY=Math.min(...pts.map(p=>p[1])),maxY=Math.max(...pts.map(p=>p[1]));
+ const [minX,maxX,minY,maxY]=pts.reduce((a,p)=>[Math.min(a[0],p[0]),Math.max(a[1],p[0]),Math.min(a[2],p[1]),Math.max(a[3],p[1])],[Infinity,-Infinity,Infinity,-Infinity]);
  const w=620,h=470,scale=Math.min((w-24)/(maxX-minX),(h-24)/(maxY-minY)),x=v=>(w-(maxX-minX)*scale)/2+(v-minX)*scale,y=v=>(h-(maxY-minY)*scale)/2+(maxY-v)*scale;
  const lookup=new Map(rows.map(r=>[r.id,r]));const max=Math.max(1,...rows.map(r=>r[state.mapMetric]||0));const action=mode==='overview'?'overviewCity':'drill';let paths=geo.features.map(f=>{let key=f.properties.city,r=lookup.get(key);if(!r)return '';let poly=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
  let d=poly.map(p=>p.map(ring=>ring.map((pt,i)=>(i?'L':'M')+x(pt[0]).toFixed(1)+' '+y(pt[1]).toFixed(1)).join('')+'Z').join('')).join('');
@@ -109,11 +109,11 @@ function renderTable(t){const el=$('#tableContent');if(!el)return;const hs=heade
 }
 async function compare(){let el=$('#comparisonResult');if(!el)return;el.innerHTML='<p class="loading">Comparando...</p>';try{compareData=await api('/api/compare',query(state.compare));renderCompare()}catch(e){el.innerHTML='<p class="error">'+esc(e.message)+'</p>'}}
 function renderCompare(){let el=$('#comparisonResult'),c=compareData;if(!el||!c)return;el.innerHTML=tableHTML(['Indicador','Período A','Período B','Diferença'],[['Ações',c.a.actions,c.b.actions,c.delta.actions],['Participações',c.a.participants,c.b.participants,c.delta.participants],['Municípios',c.a.cities,c.b.cities,c.delta.cities]])+'<p class="muted">Variação de ações: '+fmt(c.percent.actions)+'% · participações: '+fmt(c.percent.participants)+'% (— quando a base é zero).</p>'}
-function drill(dim,id){state.page=1;compareData=null;profileData=null;
+function drill(dim,id,force=false){state.page=1;compareData=null;profileData=null;
  if(dim==='year'){state.mode='specific';state.years=[id];state.months=[];state.profile=null}
  else if(dim==='month'){state.mode='specific';state.years=[id.slice(0,4)];state.months=[String(+id.slice(5))];state.profile=null}
  else{const f={region:'regions',city:'cities',ug:'ugs',kitchen:'kitchens'}[dim];if(!f)return;
- const same=state[f].length===1&&state[f][0]===id;state[f]=same?[]:[id];
+ const same=!force&&state[f].length===1&&state[f][0]===id;state[f]=same?[]:[id];
  if(dim==='region'){state.cities=[];state.ugs=[];state.kitchens=[]}
  if(dim==='city'){state.ugs=[];state.kitchens=[];let reg=data?.cities.find(x=>x.id===id)?.region;if(!same&&reg)state.regions=[reg]}
  if(dim==='ug')state.kitchens=[];
@@ -147,7 +147,7 @@ document.addEventListener('click',async e=>{const tab=e.target.closest('[data-ta
  case 'overviewCity':reset();state.cities=[v];state.profile={by:'city',id:v};navigate('all');state.profile={by:'city',id:v};break;
  case 'heat':state.regions=[de(b.dataset.region)];state.cities=[];state.ugs=[];state.kitchens=[];drill('month',v);break;
  case 'profile':state.profile={by:dim,id:v};profileData=null;refresh();break;
- case 'applyProfile':if(state.profile)drill(state.profile.by,state.profile.id);break;
+ case 'applyProfile':if(state.profile)drill(state.profile.by,state.profile.id,true);break;
  case 'closeProfile':state.profile=null;profileData=null;analyticView();break;
  case 'profileActions':if(profileData){const rows=profileData.actions;openModal('<h2>Ações do perfil</h2><p>'+fmt(rows.length)+' registros</p>'+tableHTML(['ID','Ano','Mês','Município','Participações'],rows.map(r=>[r.id,r.year,months[r.month-1],nameFor('city',r.city),r.participants])))}break;
  case 'continuityList':{let arr=data.continuity[state.continuity][v];openModal('<h2>Continuidade territorial</h2><p>'+fmt(arr.length)+' registros</p><div class="map-fallback">'+arr.map(id=>btn(nameFor(state.continuity,id),'profileList',id)).join(' ')+'</div>');break}
