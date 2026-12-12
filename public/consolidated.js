@@ -10,7 +10,7 @@
  }
  function unmount(){if(active){active.destroy();active=null}}
  function mount(el,{type,query,api}){
-  unmount();const pref=settings(type);let serial=0,result=null,timer,dialog=null,marker=null,alive=true,controller=null;
+  unmount();const pref=settings(type);let serial=0,result=null,timer,dialog=null,marker=null,alive=true;
   el.innerHTML='<div class="section-heading"><div><h2>'+esc(label[type]||label.all)+'</h2><p class="data-label">Registros individuais das ações realizadas · todos os registros do recorte, sem paginação.</p></div><div class="actions"><button type="button" class="secondary cr-expand">Tela cheia</button></div></div>'+
    '<div class="cr-summary" aria-live="polite"></div><div class="cr-toolbar"><label class="cr-search">Pesquisar<input type="search" placeholder="Município, UG, cozinha, identificação..." value="'+esc(pref.q)+'"></label><details class="cr-columns"><summary>Colunas</summary><div class="cr-column-menu"><div class="cr-column-options"></div><div class="actions"><button type="button" class="secondary cr-default">Restaurar padrão</button><button type="button" class="secondary cr-all">Todas</button></div></div></details><div class="actions cr-exports"><a class="secondary" data-format="csv">CSV</a><a class="secondary" data-format="xlsx">Excel</a><a class="secondary" data-format="pdf" target="_blank" rel="noopener">PDF / imprimir</a></div></div>'+
    '<div class="cr-scroll" tabindex="0" role="region" aria-label="Relação completa de ações"><p class="loading">Carregando registros...</p></div><div class="cr-total" aria-live="polite"></div><p class="muted cr-note">Os filtros globais e a pesquisa definem o recorte. Exportações incluem todas as linhas e as colunas selecionadas. Participações não representam pessoas distintas.</p>';
@@ -28,7 +28,7 @@
    scroll.scrollLeft=sl;scroll.scrollTop=st;
    total.innerHTML='<strong>'+fmt(s.actions)+' ações</strong><span>Total do recorte: <b>'+fmt(s.participants)+' participações</b></span>';renderColumns();links()
   }
-  async function load(){const n=++serial;disableExports();scroll.setAttribute('aria-busy','true');total.textContent='Atualizando relação...';summary.innerHTML='';scroll.innerHTML='<p class="loading">Carregando registros...</p>';
+  async function load(){const n=++serial;result=null;disableExports();scroll.setAttribute('aria-busy','true');total.textContent='Atualizando relação...';summary.innerHTML='';scroll.innerHTML='<p class="loading">Carregando registros...</p>';
    try{const d=await api('/api/consolidated',params());if(!alive||n!==serial)return;result=d;if(pref.columns!==null&&!result.columns.some(c=>pref.columns.includes(c.id)))pref.columns=null;render()}
    catch(e){if(alive&&n===serial){result=null;scroll.innerHTML='<p class="error">'+esc(e.message)+'</p><button type="button" class="secondary cr-retry">Tentar novamente</button>';total.textContent='';summary.innerHTML=''}}
    finally{if(alive&&n===serial)scroll.removeAttribute('aria-busy')}
@@ -48,7 +48,7 @@
    else if(b.dataset.crSort){pref.dir=pref.sort===b.dataset.crSort&&pref.dir==='asc'?'desc':'asc';pref.sort=b.dataset.crSort;load()}
   });
   columnMenu.addEventListener('change',e=>{if(!result||!e.target.dataset.column)return;choose([...columnMenu.querySelectorAll('input:checked')].map(c=>c.dataset.column))});
-  search.addEventListener('input',()=>{pref.q=search.value;serial++;disableExports();clearTimeout(timer);scroll.setAttribute('aria-busy','true');total.textContent='Atualizando relação...';timer=setTimeout(load,220)});
+  search.addEventListener('input',()=>{pref.q=search.value;serial++;result=null;disableExports();clearTimeout(timer);scroll.setAttribute('aria-busy','true');total.textContent='Atualizando relação...';timer=setTimeout(load,220)});
   active={destroy(){alive=false;serial++;clearTimeout(timer);if(dialog){const d=dialog;if(d.open)d.close();if(marker?.isConnected)marker.replaceWith(el);d.remove();}}};
   disableExports();load();
  }
