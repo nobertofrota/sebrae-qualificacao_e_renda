@@ -70,3 +70,26 @@
 .table-scroll th.num,.table-scroll td.num{text-align:right;font-variant-numeric:tabular-nums}
 .table-scroll th button{display:inline-flex;align-items:center;justify-content:flex-start;padding:0;margin:0;text-align:inherit;max-width:100%;vertical-align:middle}
 .table-scroll th.num button{justify-content:flex-end}
+
+/* Metas: indicadores compactos, com valores, status e progresso juntos. */
+.goal-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 8px}
+.goal-item{--goal-color:#0066b3;min-width:0;padding:15px 16px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;flex-direction:column;gap:11px}
+.goal-item.goal-success{--goal-color:#207b66}
+.goal-item.goal-near{--goal-color:#956000}
+.goal-item.goal-low{--goal-color:#ab4940}
+.goal-item.goal-neutral{--goal-color:#64748b}
+.goal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-height:38px}
+.goal-head h3{margin:0;font-size:14px;line-height:1.4;color:var(--ink);font-weight:650}
+.goal-percent{color:var(--goal-color);font-size:22px;line-height:1.25;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.goal-figures{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:auto}
+.goal-figures b{font-size:15px;font-weight:700;color:var(--ink)}
+.goal-figures>span:last-child b{font-size:12px}
+.goal-bar{height:8px;border-radius:5px;background:#e8eef3;overflow:hidden}
+.goal-bar>span{height:100%;display:block;background:var(--goal-color);border-radius:5px}
+.goal-foot{display:flex;align-items:baseline;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;font-size:11px;line-height:1.4}
+.goal-status{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--goal-color)}
+.goal-status i{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:currentColor;align-self:center}
+.goal-difference{color:var(--muted);font-variant-numeric:tabular-nums}
+.goal-caption{margin:0 0 17px;font-size:11px}
+@media(max-width:1050px){.goal-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.goal-list{grid-template-columns:1fr;gap:9px}.goal-head{min-height:0}.goal-item{padding:13px}.goal-percent{font-size:20px}}
