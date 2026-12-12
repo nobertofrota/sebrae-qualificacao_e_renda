@@ -65,3 +65,16 @@ Os filtros usam o componente MultiSelect compartilhado, com pesquisa sem acentos
 A cobertura acumulada apresenta municípios distintos, percentual sobre os 184 municípios do Ceará, novos municípios no último ano do recorte, maior expansão mensal e marco de 50%. A primeira ocorrência é relativa aos filtros selecionados, não à primeira ação histórica.
 
 A seção de metas apresenta o realizado, a meta, o percentual real e a diferença em unidades originais. As barras têm limite visual de 100%, sem limitar o percentual ou o excedente. O status diferencia superação, cumprimento exato e cumprimento parcial; os limiares visuais de 95% e 80% não são avaliações do cronograma.
+
+
+## Deploy na Vercel (dados privados)
+
+A aba institucional funciona sem a base detalhada e não exibe instruções de instalação. As abas analíticas retornam indisponibilidade (não zero) quando a base não está configurada. Não publique as planilhas ou o dataset no GitHub público.
+
+1. Localmente, com as cinco fontes, execute `npm run import -- --baseline` para gerar `data/normalized/dataset.json`.
+2. No painel Vercel, crie um armazenamento Blob **privado** e conecte ao projeto. Envie apenas o dataset normalizado para esse armazenamento.
+3. Em Settings > Environment Variables, configure `DATASET_BLOB_URL` com a URL privada exata do arquivo e `BLOB_READ_WRITE_TOKEN` com o token do armazenamento (se não foi adicionado automaticamente). Configure também `DASHBOARD_USER` (opcional, padrão sebrae) e `DASHBOARD_PASSWORD` (obrigatório para servir a base na nuvem). Não use prefixo público nas variáveis.
+4. Faça um novo deploy e entre com as credenciais. O servidor carrega o JSON por HTTPS e valida o cadastro e registros. Não executa o importador no ambiente serverless. A leitura é renovada a cada 60 segundos por instância; se falhar, a última base válida em memória permanece disponível.
+5. Para atualizar, gere novamente o JSON localmente, substitua o Blob ou configure a nova URL e redeploy.
+
+O endpoint /api/status informa o estado da base. O endpoint de auditoria não contém a auditoria de origem se apenas o JSON normalizado foi enviado. A exportação Excel ainda depende do Python no servidor local; CSV e impressão funcionam com Node. Não foi necessário alterar o deploy existente nem tornar dados públicos.

@@ -1,0 +1,7 @@
+const test=require('node:test'),assert=require('node:assert/strict'),{privateBlobUrl,fetchDataset,validateDataset}=require('../src/private-dataset');
+const regions=Array.from({length:12},(_,i)=>({id:'r'+i}));
+const cities=Array.from({length:184},(_,i)=>({id:'c'+i,region:'r'+i%12}));
+const d={regions,cities,meta:{},records:[{id:'a',type:'trilha',year:2025,month:1,city:'c0',region:'r0',participants:20,kitchens:[]}]};
+test('private storage only and no credentials in URL',()=>{assert.match(privateBlobUrl('https://store.private.blob.vercel-storage.com/data.json'),/^https:/);for(const url of ['http://store.private.blob.vercel-storage.com/a','https://store.public.blob.vercel-storage.com/a','https://example.com/a','https://u:p@store.private.blob.vercel-storage.com/a'])assert.throws(()=>privateBlobUrl(url))});
+test('validate dataset and reject duplicate or invalid rows',()=>{assert.equal(validateDataset(d),d);assert.throws(()=>validateDataset({...d,records:[d.records[0],d.records[0]]}));assert.throws(()=>validateDataset({...d,records:[{...d.records[0],participants:-1}]}))});
+test('private fetch requires token and prevents redirect',async()=>{await assert.rejects(fetchDataset('https://store.private.blob.vercel-storage.com/a',''));const got=await fetchDataset('https://store.private.blob.vercel-storage.com/a','secret',async(url,opts)=>{assert.equal(opts.headers.Authorization,'Bearer secret');assert.equal(opts.redirect,'error');return {ok:true,json:async()=>d}});assert.equal(got,d)});

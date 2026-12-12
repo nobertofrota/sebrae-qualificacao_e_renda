@@ -1,18 +1,40 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process');
 const A=require('./src/analytics');
+const {fetchDataset}=require('./src/private-dataset');
 const root=__dirname,raw=path.join(root,'data/raw'),dataset=path.join(root,'data/normalized/dataset.json'),audit=path.join(root,'data/audit/last-import.json'),pub=path.join(root,'public');
 const institution=require('./data/institutional.json');
 const host=process.env.HOST||'127.0.0.1',password=process.env.DASHBOARD_PASSWORD||'',user=process.env.DASHBOARD_USER||'sebrae';
 const python=process.env.PYTHON||'python3';
-let current=null,signature='',importError='',lastCheck=0,mapCache=null;
+const cloud=Boolean(process.env.VERCEL)||Boolean(process.env.DATASET_BLOB_URL);
+let current=null,signature='',importError='',lastCheck=0,mapCache=null,cloudPending=null,cloudChecked=0;
 function load(){if(fs.existsSync(dataset)){const d=JSON.parse(fs.readFileSync(dataset,'utf8'));if(!Array.isArray(d.records)||!Array.isArray(d.cities))throw Error('Base normalizada inválida');current=d}}
 function version(){return fs.readdirSync(raw).filter(x=>x.endsWith('.xlsx')).sort().map(x=>{const s=fs.statSync(path.join(raw,x));return x+':'+s.size+':'+s.mtimeMs}).join('|')}
 function refresh(force=false){if(!force&&Date.now()-lastCheck<1500)return;lastCheck=Date.now();
  try{const sig=version();if(!force&&sig===signature)return;signature=sig;
   if(sig){const out=spawnSync(python,[path.join(root,'scripts/import-data.py')],{encoding:'utf8',timeout:30000});if(out.status!==0){importError='Importação não publicada. Verifique data/audit/last-import.json e os arquivos de origem.';console.error(out.stderr||out.error);return}load();importError=''}else if(!current)importError='Copie as cinco fontes para data/raw e execute npm run import.';
  }catch(e){importError='Falha ao verificar a base. A última versão válida foi mantida.';console.error(e.message)}}
-load();refresh(true);
+async function refreshCloud(){
+ if(cloudPending)return cloudPending;
+ if(cloudChecked&&Date.now()-cloudChecked<60000)return;
+ cloudChecked=Date.now();
+ cloudPending=(async()=>{
+  try{
+   if(!process.env.DATASET_BLOB_URL){if(!current)importError='Base de dados não configurada.';return}
+   // O Blob é privado, mas a API também precisa de autenticação antes de servir dados operacionais.
+   if(!password)throw Error('Configure DASHBOARD_PASSWORD antes de disponibilizar dados operacionais na nuvem.');
+   current=await fetchDataset(process.env.DATASET_BLOB_URL,process.env.BLOB_READ_WRITE_TOKEN);
+   importError='';
+  }catch(e){importError=current?'A última base válida foi mantida.':'Base de dados indisponível.';console.error('[dataset]',e.message)}
+ })();
+ try{await cloudPending}finally{cloudPending=null}
+}
+if(cloud){
+ // Não executar Python nem escrever no filesystem somente leitura de funções serverless.
+ // Dados locais no ambiente cloud só são carregados com proteção de acesso configurada.
+ if(password){try{load()}catch(e){console.error('[dataset]',e.message)}}
+}else{load();refresh(true)}
+
 const eq=(a,b)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&crypto.timingSafeEqual(x,y)};
 function auth(req,res){if(!password)return true;const got=req.headers.authorization||'';if(eq(got,'Basic '+Buffer.from(user+':'+password).toString('base64')))return true;res.writeHead(401,{'WWW-Authenticate':'Basic realm="Painel Sebrae", charset="UTF-8"','Cache-Control':'no-store'});res.end('Autenticação necessária.');return false}
 function send(res,status,body,type='application/json; charset=utf-8',headers={}){res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(body)}
@@ -43,16 +65,16 @@ const server=http.createServer(async(req,res)=>{
  if(!auth(req,res))return;
  try{const u=new URL(req.url,'http://localhost'),p=u.searchParams;if(req.method!=='GET')return json(res,405,{error:'Método não permitido'});
  if(u.pathname.startsWith('/api/')){
-  refresh();
+  if(cloud)await refreshCloud();else refresh();
   if(u.pathname==='/api/status')return json(res,200,{ready:!!current,warning:importError,meta:current?.meta||null});
   if(u.pathname==='/api/map'){try{return json(res,200,await geographic())}catch(e){return json(res,503,{error:'Malha geográfica indisponível. Use a distribuição territorial.'})}}
   if(u.pathname==='/api/overview'){
    const s=current?A.stats(current.records):null;const goals=institution.goals.map(g=>{let years=g.years;if(current&&['seminario','trilha'].includes(g.id))years=[2024,2025,2026].map(y=>current.records.filter(r=>r.type===g.id&&r.year===y).length);let actual=years.reduce((a,b)=>a+b,0);return {...g,years,actual,pct:100*actual/g.goal,balance:g.goal-actual}});
-   return json(res,200,{...institution,goals,summary:s,coverage:current?A.group(current.records,'city',current.cities):[],warning:importError});
+   return json(res,200,{...institution,goals,summary:s,coverage:current?A.group(current.records,'city',current.cities):[],warning:current&&importError?'A última base validada está sendo exibida.':''});
   }
-  if(!current)return json(res,503,{error:importError||'Base não importada.'});
+  if(!current)return json(res,503,{error:'Os dados analíticos ainda não estão disponíveis.',code:'DATASET_UNAVAILABLE'});
   const d=current,f=A.filters(p);
-  if(u.pathname==='/api/dashboard')return json(res,200,{...A.dashboard(d,f),warning:importError});
+  if(u.pathname==='/api/dashboard')return json(res,200,{...A.dashboard(d,f),warning:importError?'A última base validada está sendo exibida.':''});
   if(u.pathname==='/api/filters')return json(res,200,A.facets(d,f));
   if(u.pathname==='/api/regions'||u.pathname==='/api/municipalities')return json(res,200,A.group(A.filter(d.records,f),u.pathname.endsWith('regions')?'region':'city',u.pathname.endsWith('regions')?d.regions:d.cities));
   if(u.pathname==='/api/data-quality')return json(res,200,{warning:importError,meta:d.meta,audit:fs.existsSync(audit)?JSON.parse(fs.readFileSync(audit,'utf8')):null});
