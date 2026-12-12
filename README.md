@@ -81,3 +81,7 @@ git push origin main
 ```
 
 A flag --baseline é para a versão inicial de 2024–2026; para uma atualização de quantitativos, execute a importação sem ela, usando as fontes e os resumos correspondentes. As planilhas brutas continuam ignoradas pelo Git. Após o push, a Vercel recebe a nova versão da base pelo deploy automático. O endpoint /api/status deve retornar ready: true. A exportação Excel ainda depende do Python no servidor local; CSV e impressão funcionam com Node.
+
+### Artes institucionais
+
+As imagens originais do projeto e dos parceiros estão versionadas em `public/assets/institutional/`, independentes da pasta privada e das planilhas. O teste de integração verifica a entrega das duas imagens via HTTP no modo Vercel. Não é necessário copiar imagens manualmente.

@@ -26,7 +26,18 @@ test('modo Vercel carrega todas as abas sem Blob ou senha',async()=>{
   const base='http://127.0.0.1:'+server.address().port;
   const get=async path=>{const r=await fetch(base+path);assert.equal(r.status,200,path);return r.json()};
   assert.equal((await get('/api/status')).ready,true);
-  assert.equal((await get('/api/overview')).summary.actions,1514);
+  const overview=await get('/api/overview');
+  assert.equal(overview.summary.actions,1514);
+  assert.ok(overview.notes.some(n=>n.includes('16 horas')));
+  assert.ok(!overview.notes.some(n=>n.includes('pendente de validação')));
+  for(const [name,size] of [['projeto.png',633615],['parceiros.png',227885]]){
+   const response=await fetch(base+'/assets/institutional/'+name);
+   assert.equal(response.status,200,name);
+   assert.match(response.headers.get('content-type'),/^image\/png/);
+   const bytes=Buffer.from(await response.arrayBuffer());
+   assert.equal(bytes.length,size);
+   assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  }
   for(const [type,actions,participants] of [['all',1514,28001],['seminario',773,14435],['trilha',741,13566]]){
    const d=await get('/api/dashboard?type='+type);
    assert.equal(d.summary.actions,actions);

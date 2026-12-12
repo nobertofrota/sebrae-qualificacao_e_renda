@@ -85,6 +85,9 @@ const server=http.createServer(async(req,res)=>{
   }
   return json(res,404,{error:'Endpoint inexistente'});
  }
+ // Caminhos explícitos para incluir as imagens no tracing da função Node da Vercel.
+ if(u.pathname==='/assets/institutional/projeto.png')return send(res,200,fs.readFileSync(path.join(__dirname,'public/assets/institutional/projeto.png')),'image/png');
+ if(u.pathname==='/assets/institutional/parceiros.png')return send(res,200,fs.readFileSync(path.join(__dirname,'public/assets/institutional/parceiros.png')),'image/png');
  const requested=u.pathname==='/'?'index.html':decodeURIComponent(u.pathname.slice(1));const target=path.resolve(pub,requested);
  if(!target.startsWith(pub+path.sep)||!mime[path.extname(target)]||requested.split('/').some(s=>s.startsWith('.')))return send(res,404,'Não encontrado','text/plain');
  fs.readFile(target,(e,b)=>e?send(res,404,'Não encontrado','text/plain'):send(res,200,b,mime[path.extname(target)]));
