@@ -1,0 +1,10 @@
+data/raw/*
+data/normalized/*
+data/audit/*
+!data/raw/.gitkeep
+!data/normalized/.gitkeep
+!data/audit/.gitkeep
+public/assets/private/
+.env
+node_modules/
+__pycache__/

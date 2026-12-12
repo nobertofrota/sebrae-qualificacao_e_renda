@@ -1,0 +1,125 @@
+{
+  "title": "+ Qualificação e Renda",
+  "subtitle": "Empreendedorismo e desenvolvimento",
+  "period": "2024–2026",
+  "origin": "Projeto desenvolvido no âmbito do Convênio de Cooperação Técnica e Financeira nº 01/2024 e do Termo de Cooperação Técnica nº 12/2024, celebrados entre o Sebrae/CE e a Secretaria do Trabalho do Ceará (SET), para atender beneficiários e colaboradores do Programa Ceará Sem Fome.",
+  "purpose": "Fortalecer a inclusão social e produtiva, desenvolver competências empreendedoras e boas práticas gerenciais, conectar os territórios a oportunidades de mercado e estimular a geração de trabalho e renda.",
+  "stages": [
+    {
+      "name": "Sensibilização",
+      "icon": "01",
+      "description": "Seminário de 4h/a para apresentação do projeto, sensibilização e mobilização do público-alvo.",
+      "metric": "seminario"
+    },
+    {
+      "name": "Capacitação",
+      "icon": "02",
+      "description": "Trilha Quero Empreender: desenvolvimento pessoal, gestão, crédito e mercado.",
+      "metric": "trilha",
+      "modules": [
+        "Descoberta",
+        "Ideação",
+        "Modelagem",
+        "Implantação — fase I",
+        "Implantação — fase II"
+      ]
+    },
+    {
+      "name": "Mentorias",
+      "icon": "03",
+      "description": "Acompanhamento dos potenciais empreendedores em planejamento, finanças e vendas.",
+      "metric": "mentoria"
+    },
+    {
+      "name": "Missões regionais",
+      "icon": "04",
+      "description": "Visitas técnicas, intercâmbio e acesso a feiras, exposições e encontros de negócios.",
+      "metric": "missao"
+    },
+    {
+      "name": "Feiras",
+      "icon": "05",
+      "description": "Exposição, comercialização, networking e promoção dos produtos e serviços.",
+      "metric": "feira"
+    },
+    {
+      "name": "Seminários de Oportunidades",
+      "icon": "06",
+      "description": "Conexão com instituições, qualificação profissional e possibilidades de desenvolvimento socioeconômico.",
+      "metric": "oportunidade"
+    }
+  ],
+  "goals": [
+    {
+      "id": "seminario",
+      "name": "Seminários de Sensibilização",
+      "unit": "ações",
+      "goal": 714,
+      "years": [
+        63,
+        427,
+        283
+      ]
+    },
+    {
+      "id": "trilha",
+      "name": "Trilhas Quero Empreender",
+      "unit": "ações",
+      "goal": 724,
+      "years": [
+        52,
+        409,
+        280
+      ]
+    },
+    {
+      "id": "mentoria",
+      "name": "Mentorias",
+      "unit": "horas",
+      "goal": 55280,
+      "years": [
+        360,
+        30043,
+        18888
+      ]
+    },
+    {
+      "id": "oportunidade",
+      "name": "Seminários de Oportunidades",
+      "unit": "ações",
+      "goal": 40,
+      "years": [
+        1,
+        26,
+        16
+      ]
+    },
+    {
+      "id": "missao",
+      "name": "Missões regionais",
+      "unit": "ações",
+      "goal": 75,
+      "years": [
+        1,
+        39,
+        33
+      ]
+    },
+    {
+      "id": "feira",
+      "name": "Feiras de Negócios",
+      "unit": "ações",
+      "goal": 3,
+      "years": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "notes": [
+    "As participações não representam necessariamente pessoas distintas.",
+    "Metas repactuadas e ações complementares: documento institucional fornecido. A carga horária das trilhas está pendente de validação (16h no Word, 20h na apresentação).",
+    "Seminários de Oportunidades são distintos dos Seminários de Sensibilização. As quatro modalidades complementares são exibidas somente na visão institucional."
+  ]
+}
