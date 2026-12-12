@@ -86,16 +86,30 @@ function analyticView(){const s=data.summary;const all=state.tab==='all';const k
  panel('Matriz regional × mês',heat(data.heat,data.timeline),'Concentração temporal e territorial.','span2')+continuityView()+profileView()+comparisonView()+'</div><section class="panel" style="margin-top:16px" id="tableSection"><div class="section-heading"><div><h2>Tabela analítica</h2><p class="data-label">Agrupe, pesquise, ordene e exporte o recorte completo.</p></div><div class="actions"><a class="secondary" id="csvLink">CSV</a><a class="secondary" id="xlsxLink">Excel</a><a class="secondary" target="_blank" rel="noopener" id="pdfLink">PDF / imprimir</a></div></div><div class="controls"><label>Agrupar por<select data-field="group">'+[['region','Regional'],['city','Município'],['ug','UG'],['kitchen','Cozinha'],['year','Ano'],['month','Mês'],['action','Ação individual']].map(([v,l])=>'<option value="'+v+'" '+(state.group===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label><label>Pesquisar<input type="search" id="tableSearch" placeholder="Pesquisar no recorte..." value="'+esc(state.q)+'"></label><label>Linhas<select data-field="size">'+[10,25,50,100].map(v=>'<option '+(state.size===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div><div id="tableContent" class="loading">Carregando registros...</div></section>';
  drawMap(data.cities,'analytics');loadTable();if(compareData)renderCompare();
 }
+function mapLegend(scale){
+ const entry=(color,label,count)=>'<div class="map-legend-item"><span class="map-swatch" style="background:'+color+'"></span><span>'+esc(label)+'</span><small>'+fmt(count)+' mun.</small></div>';
+ let items=entry(scale.colors.none,'Sem ações',scale.none);
+ if(scale.metric==='coverage')items+=entry(scale.colors.covered,'Com ações',scale.covered);
+ else{
+  if(scale.zero)items+=entry(scale.colors.zero,'0 '+(scale.metric==='actions'?'ações':'participações')+' (com ação)',scale.zero);
+  items+=scale.classes.map(c=>entry(c.color,c.min===c.max?fmt(c.max):fmt(c.min)+'–'+fmt(c.max),c.count)).join('');
+ }
+ const title=scale.metric==='coverage'?'Cobertura territorial':scale.metric==='actions'?'Ações por município':'Participações por município';
+ return '<div class="map-legend" aria-label="Legenda do mapa"><h3>'+title+'</h3><div class="map-legend-grid">'+items+'</div><p class="muted">'+(scale.metric==='coverage'?'Municípios atendidos e não atendidos no recorte.':'Até cinco faixas por quantis dos valores positivos; empates mantêm a mesma cor. A escala é recalculada com os filtros e não é fixa entre recortes.')+'</p></div>';
+}
 async function drawMap(rows,mode){const el=$('#mapHolder');if(!el)return;const drawFallback=()=>{if(!el.isConnected)return;el.className='map-fallback';el.innerHTML='<p class="muted">Malha geográfica indisponível. Selecione um município pela lista territorial.</p>'+rows.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(r=>'<button data-action="'+(mode==='overview'?'overviewCity':'drill')+'" data-dimension="city" data-value="'+en(r.id)+'">'+esc(r.name)+' · '+fmt(r.actions)+' ações</button>').join('')};
  try{if(!geoPromise)geoPromise=api('/api/map').catch(e=>{geoPromise=null;throw e});const geo=await geoPromise;if(!el.isConnected)return;
  const pts=geo.features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates.flat():f.geometry.coordinates.flat(2));if(!pts.length)throw Error('Malha vazia');
  const [minX,maxX,minY,maxY]=pts.reduce((a,p)=>[Math.min(a[0],p[0]),Math.max(a[1],p[0]),Math.min(a[2],p[1]),Math.max(a[3],p[1])],[Infinity,-Infinity,Infinity,-Infinity]);
  const w=620,h=470,scale=Math.min((w-24)/(maxX-minX),(h-24)/(maxY-minY)),x=v=>(w-(maxX-minX)*scale)/2+(v-minX)*scale,y=v=>(h-(maxY-minY)*scale)/2+(maxY-v)*scale;
- const lookup=new Map(rows.map(r=>[r.id,r]));const max=Math.max(1,...rows.map(r=>r[state.mapMetric]||0));const action=mode==='overview'?'overviewCity':'drill';let paths=geo.features.map(f=>{let key=f.properties.city,r=lookup.get(key);if(!r)return '';let poly=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+ const lookup=new Map(rows.map(r=>[r.id,r]));const mapScale=CearaMapScale.buildScale(rows,state.mapMetric);
+ const geographicIds=new Set(geo.features.map(f=>f.properties.city));
+ if(geographicIds.size!==184||rows.length!==184||rows.some(r=>!geographicIds.has(r.id)))throw Error('Cadastro municipal e malha divergentes');
+ const action=mode==='overview'?'overviewCity':'drill';let paths=geo.features.map(f=>{let key=f.properties.city,r=lookup.get(key);let poly=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
  let d=poly.map(p=>p.map(ring=>ring.map((pt,i)=>(i?'L':'M')+x(pt[0]).toFixed(1)+' '+y(pt[1]).toFixed(1)).join('')+'Z').join('')).join('');
- let fill=!r.actions?'#dfe6ec':state.mapMetric==='coverage'?'#0066b3':'rgba(0,102,179,'+(.18+.82*(r[state.mapMetric]||0)/max)+')';
- return '<path d="'+d+'" fill="'+fill+'" fill-rule="evenodd" tabindex="0" role="button" data-action="'+action+'" data-dimension="city" data-value="'+en(key)+'" aria-label="'+esc(r.name+', '+r.actions+' ações')+'"><title>'+esc(r.name+' · '+fmt(r.actions)+' ações · '+fmt(r.participants)+' participações')+'</title></path>'}).join('');
- el.className='';el.innerHTML='<svg class="map" viewBox="0 0 '+w+' '+h+'" aria-label="Mapa municipal do Ceará">'+paths+'</svg><p class="muted">Fonte cartográfica: IBGE · Cinza = sem ação no recorte. '+(state.mapMetric==='coverage'?'Azul = município atendido.':'Azul mais escuro = maior intensidade.')+'</p>'
+ let fill=mapScale.colorFor(r);
+ return '<path d="'+d+'" fill="'+fill+'" fill-rule="evenodd" tabindex="0" role="button" data-action="'+action+'" data-dimension="city" data-value="'+en(key)+'" aria-label="'+esc(r.name+', '+fmt(r.actions)+' ações, '+fmt(r.participants)+' participações')+'"><title>'+esc(r.name+' · '+fmt(r.actions)+' ações · '+fmt(r.participants)+' participações')+'</title></path>'}).join('');
+ el.className='';el.innerHTML='<svg class="map" viewBox="0 0 '+w+' '+h+'" aria-label="Mapa municipal do Ceará">'+paths+'</svg>'+mapLegend(mapScale)+'<p class="muted">Fonte cartográfica: IBGE · Passe o cursor ou navegue com Tab para consultar os valores exatos. Clique para filtrar.</p>';
  }catch{drawFallback()}
 }
 function headers(){if(state.group==='action')return [['id','ID'],['type','Modalidade'],['year','Ano'],['month','Mês'],['region','Regional'],['city','Município'],['ug','UG'],['participants','Participações'],['detail','Detalhes']];return [['name','Nome'],['actions','Ações'],['participants','Participações'],...(state.tab==='all'?[['seminars','Seminários'],['seminarParticipants','Part. sem.'],['trails','Trilhas'],['trailParticipants','Part. trilhas']]:[]),['average','Média']]}

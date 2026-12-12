@@ -53,3 +53,7 @@ Exemplo: `/api/dashboard?type=trilha&year=2025&region=metropolitano`. Filtros re
 `npm test` verifica agregações, filtros combinados, intervalo, cobertura, continuidade e conciliação de tabela; quando o dataset inicial existe, verifica os totais reais. `npm run check` valida sintaxe JS. `npm run import -- --baseline` verifica a matriz e ambos os resumos por município e regional.
 
 Identidade visual e header adaptados do dashboard Prêmio Sebrae.
+
+### Escala do mapa
+
+Cobertura é binária. Ações e participações usam até cinco classes por quantis dos municípios com valores positivos no recorte; empates não são divididos. A legenda informa limites numéricos e quantidade de municípios em cada classe. A cor cinza significa ausência de ações no recorte; zero participações com ação é uma categoria própria. As faixas mudam com os filtros, portanto não representam uma escala absoluta comparável entre recortes. A malha é confrontada com os 184 IDs municipais antes da renderização; em caso de divergência, a lista territorial permanece disponível.
