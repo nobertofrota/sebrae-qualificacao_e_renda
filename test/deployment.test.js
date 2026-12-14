@@ -28,6 +28,12 @@ test('modo Vercel carrega todas as abas sem Blob ou senha',async()=>{
   assert.equal((await get('/api/status')).ready,true);
   const overview=await get('/api/overview');
   assert.equal(overview.summary.actions,1514);
+  const mentorship=overview.goals.find(g=>g.id==='mentoria');
+  assert.equal(mentorship.actual,50000);
+  assert.equal(mentorship.balance,5280);
+  assert.equal(mentorship.unallocated,709);
+  assert.deepEqual(mentorship.years,[360,30043,18888]);
+  assert.equal(mentorship.pct,100*50000/55280);
   assert.ok(overview.notes.some(n=>n.includes('16 horas')));
   assert.ok(!overview.notes.some(n=>n.includes('pendente de validação')));
   for(const [name,size] of [['projeto.png',633615],['parceiros.png',227885]]){
