@@ -109,7 +109,7 @@ function overviewView(){
  panel('Metas repactuadas × execução',goalsView(o.goals)+tableHTML(['Ação','Unidade','Meta','2024','2025','2026','Realizado','Execução'],o.goals.map(g=>[g.name,g.unit,g.goal,...g.years,g.actual,fmt(g.pct)+'%']))+'<p class="muted">As modalidades complementares utilizam os totais institucionais.</p>'+(o.goals.find(g=>g.id==='mentoria')?.unallocated?'<p class="muted">Mentorias: '+fmt(o.goals.find(g=>g.id==='mentoria').unallocated)+' h acrescidas ao total acumulado, sem distribuição anual informada.</p>':''))+
  panel('Execução consolidada por ação',executionSummaryView(o.executionSummary||[]),'','execution-card')+
  (s?panel('Abrangência territorial','<div class="controls">'+metricControl('mapMetric',[['coverage','Cobertura'],['actions','Ações'],['participants','Participações']])+'</div><div id="mapHolder" class="empty">Carregando malha geográfica...</div>','Clique em um município para abrir a análise em Todos.'):'')+
- panel('Notas metodológicas',o.notes.map(n=>'<p class="muted">'+esc(n)+'</p>').join('')+'<img class="institutional-partners" src="/assets/institutional/parceiros.png" alt="Ceará Sem Fome, Sebrae e Governo do Ceará" width="1499" height="166">');
+ '<section class="panel institutional-partners-card" aria-label="Instituições parceiras"><img class="institutional-partners" src="/assets/institutional/parceiros.png" alt="Ceará Sem Fome, Sebrae e Governo do Ceará" width="1499" height="166"></section>';
  if(s)drawMap(o.coverage,'overview');
 }
 function options(field){let rows=data.facets[field]||[],chosen=state[field];let set=new Set(rows.map(r=>String(r.id)));rows=[...rows,...chosen.filter(x=>!set.has(String(x))).map(x=>({id:x,name:x+' (sem registros no recorte)'}))];return rows}
