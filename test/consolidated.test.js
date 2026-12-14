@@ -9,3 +9,25 @@ test('Vercel integration exports and search share exact rows',async()=>{process.
 test('date schema replaces ID and raw period in all tabs and exports',()=>{for(const type of ['all','seminario','trilha']){const q=new URLSearchParams({type}),r=C.select(data,A.filters(q),q),ids=r.columns.map(c=>c.id);assert.ok(!ids.includes('id')&&!ids.includes('period'));assert.equal(r.columns.find(c=>c.id==='date').visible,true);assert.equal(ids.indexOf('date'),1);assert.ok(!C.exportTable(r,q)[0].includes('Identificação'));assert.ok(!C.exportTable(r,q)[0].includes('Período original'));assert.ok(C.exportTable(r,q)[0].includes('Data de realização'))}});
 test('normalized dates are chronological, searchable and consistent in exports',()=>{const q=new URLSearchParams('type=all&sort=date&dir=asc'),r=C.select(data,A.filters(q),q);assert.equal(r.rows.filter(x=>!x.date).length,1);assert.equal(r.rows.at(-1).date,'');const iso=s=>s.slice(0,10).split('/').reverse().join('-');const dates=r.rows.filter(x=>x.date).map(x=>iso(x.date));assert.ok(dates.every((x,i)=>!i||dates[i-1]<=x));const search=new URLSearchParams('q=13/03/2026&column=date');const filtered=C.select(data,A.filters(search),search);assert.ok(filtered.rows.length>0);assert.ok(filtered.rows.some(x=>x.date==='13/03/2026 e 14/03/2026'));assert.deepEqual(C.exportTable(filtered,search),[['Data de realização'],...filtered.rows.map(x=>[x.date])])});
 test('date normalization preserves source evidence and refuses ambiguous reversed ranges',()=>{const {actionDate}=require('../src/action-date');assert.equal(actionDate({year:2024,month:11,start:'2024-11-14',end:'2024-11-14'}).display,'14/11/2024');assert.equal(actionDate({year:2025,month:7,start:'2025-06-30',end:'2025-07-04'}).display,'30/06/2025 a 04/07/2025');assert.equal(actionDate({year:2024,month:11,start:'2024-11-18'}).display,'18/11/2024');assert.equal(actionDate({year:2026,month:11,period:'10 e 11.11'}).display,'10/11/2026 e 11/11/2026');assert.equal(actionDate({year:2025,month:12,period:'10 A 05.12'}).display,'');assert.equal(actionDate({year:2026,month:6,start:'2025-06-22'}).conflict,true);assert.equal(actionDate({year:2026,month:2,period:'28 e 30.02'}).display,'')});
+
+test('2024 missing venues use participating kitchen in all consolidated tabs and exports',()=>{
+ for(const type of ['all','seminario','trilha']){
+  const q=new URLSearchParams({type,year:'2024'}),r=C.select(data,A.filters(q),q);
+  const source=data.records.filter(x=>x.year===2024&&(type==='all'||x.type===type));
+  assert.equal(r.rows.length,source.length);
+  for(const row of r.rows){assert.equal(row.venue,row.kitchenRaw==='Não informado'?'':row.kitchenRaw.trim())}
+  const exportQuery=new URLSearchParams('column=kitchenRaw&column=venue');
+  assert.deepEqual(C.exportTable(r,exportQuery),[['Cozinha participante','Local de realização'],...r.rows.map(x=>[x.kitchenRaw,x.venue])]);
+ }
+ const q=new URLSearchParams('year=2024'),r=C.select(data,A.filters(q),q);
+ assert.equal(r.rows.filter(x=>x.venue).length,114);
+ assert.equal(r.rows.filter(x=>!x.venue).length,1);
+});
+test('venue fallback preserves existing venues and other years',()=>{
+ const base=data.records.find(r=>r.year===2024&&r.kitchenRaw);
+ const records=[{...base,id:'existing-2024',venue:'Local informado'},{...base,id:'missing-2025',year:2025,venue:' '},{...base,id:'missing-2026',year:2026,venue:''}];
+ const q=new URLSearchParams(),r=C.select({...data,records},A.filters(q),q);
+ assert.equal(r.rows.find(x=>x.year===2024).venue,'Local informado');
+ assert.equal(r.rows.find(x=>x.year===2025).venue,'');
+ assert.equal(r.rows.find(x=>x.year===2026).venue,'');
+});

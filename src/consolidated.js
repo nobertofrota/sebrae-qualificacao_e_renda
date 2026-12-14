@@ -8,7 +8,7 @@ const columns=[
 const map=new Map(columns.map(c=>[c.id,c]));
 function project(data,r,cityNames,regionNames){
  const date=actionDate(r);
- return {sourceId:r.sourceId??'',type:r.type==='seminario'?'Seminário':'Trilha',date:date.display,year:r.year,month:months[r.month-1],monthNumber:r.month,start:br(date.start),end:br(date.end),region:regionNames.get(r.region)||r.region,city:cityNames.get(r.city)||r.city,ug:r.ug||'Não informado',kitchenRaw:r.kitchenRaw||'Não informado',venue:r.venue||'',address:r.address||'',neighborhood:r.neighborhood||'',participants:r.participants,countNature:r.countNature||'',sourceFile:r.source?.file||'',sourceSheet:r.source?.sheet||'',sourceRow:r.source?.row??''};
+ return {sourceId:r.sourceId??'',type:r.type==='seminario'?'Seminário':'Trilha',date:date.display,year:r.year,month:months[r.month-1],monthNumber:r.month,start:br(date.start),end:br(date.end),region:regionNames.get(r.region)||r.region,city:cityNames.get(r.city)||r.city,ug:r.ug||'Não informado',kitchenRaw:r.kitchenRaw||'Não informado',venue:String(r.venue??'').trim()||(r.year===2024?String(r.kitchenRaw??'').trim():''),address:r.address||'',neighborhood:r.neighborhood||'',participants:r.participants,countNature:r.countNature||'',sourceFile:r.source?.file||'',sourceSheet:r.source?.sheet||'',sourceRow:r.source?.row??''};
 }
 const collator=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
 function select(data,f,p){
