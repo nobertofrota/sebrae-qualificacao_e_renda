@@ -123,5 +123,92 @@
     "As participações não representam necessariamente pessoas distintas.",
     "Metas repactuadas e ações complementares: documento institucional fornecido. A carga horária total de cada Trilha Quero Empreender é de 16 horas.",
     "Seminários de Oportunidades são distintos dos Seminários de Sensibilização. As quatro modalidades complementares são exibidas somente na visão institucional."
+  ],
+  "executionSummary": [
+    {
+      "id": "seminario",
+      "name": "Seminários de Sensibilização",
+      "indicators": [
+        {
+          "id": "participants",
+          "label": "Participantes",
+          "years": [
+            1266,
+            8264,
+            4905
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trilha",
+      "name": "Capacitações – Trilhas",
+      "indicators": [
+        {
+          "id": "participants",
+          "label": "Participantes",
+          "years": [
+            795,
+            7664,
+            5107
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oportunidade",
+      "name": "Seminários de Oportunidades",
+      "indicators": [
+        {
+          "id": "participants",
+          "label": "Participantes",
+          "years": [
+            24,
+            954,
+            419
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missao",
+      "name": "Missões regionais (visita técnica)",
+      "indicators": [
+        {
+          "id": "participants",
+          "label": "Participantes",
+          "years": [
+            2000,
+            857,
+            882
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feira",
+      "name": "Feiras de Oportunidades",
+      "indicators": [
+        {
+          "id": "exhibitors",
+          "label": "Expositores",
+          "years": [
+            null,
+            54,
+            138
+          ]
+        },
+        {
+          "id": "businessVolume",
+          "label": "Volume de negócios",
+          "unit": "BRL",
+          "years": [
+            null,
+            16522,
+            66855.25
+          ]
+        }
+      ]
+    }
   ]
 }

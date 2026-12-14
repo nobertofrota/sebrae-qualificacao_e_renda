@@ -1,6 +1,7 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process');
 const A=require('./src/analytics');
+const {buildExecutionSummary}=require('./src/execution-summary');
 const C=require('./src/consolidated');
 const {workbook}=require('./src/xlsx');
 const {validateDataset}=require('./src/private-dataset');
@@ -57,7 +58,7 @@ const server=http.createServer(async(req,res)=>{
   if(u.pathname==='/api/map'){try{return json(res,200,await geographic())}catch(e){return json(res,503,{error:'Malha geográfica indisponível. Use a distribuição territorial.'})}}
   if(u.pathname==='/api/overview'){
    const s=current?A.stats(current.records):null;const goals=institution.goals.map(g=>{let years=g.years;if(current&&['seminario','trilha'].includes(g.id))years=[2024,2025,2026].map(y=>current.records.filter(r=>r.type===g.id&&r.year===y).length);const annualTotal=years.reduce((a,b)=>a+b,0),actual=g.id==='mentoria'&&Number.isFinite(g.actual)?g.actual:annualTotal;return {...g,years,actual,unallocated:actual-annualTotal,pct:100*actual/g.goal,balance:g.goal-actual}});
-   return json(res,200,{...institution,goals,summary:s,coverage:current?A.group(current.records,'city',current.cities):[],warning:current&&importError?'A última base validada está sendo exibida.':''});
+   return json(res,200,{...institution,goals,executionSummary:buildExecutionSummary(institution,goals,current?.records),summary:s,coverage:current?A.group(current.records,'city',current.cities):[],warning:current&&importError?'A última base validada está sendo exibida.':''});
   }
   if(!current)return json(res,503,{error:'Os dados analíticos ainda não estão disponíveis.',code:'DATASET_UNAVAILABLE'});
   const d=current,f=A.filters(p);

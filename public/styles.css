@@ -104,3 +104,25 @@
 .cr-dialog{width:calc(100vw - 32px);max-width:none;height:calc(100dvh - 32px);max-height:none;padding:12px;overflow:hidden}.cr-dialog .cr-card{margin:0;box-shadow:none;border:0;height:100%;display:flex;flex-direction:column;padding:12px}.cr-dialog .cr-scroll{flex:1 1 auto;min-height:80px;max-height:none}.cr-dialog .cr-summary,.cr-dialog .cr-toolbar,.cr-dialog .cr-total{flex-shrink:0}.cr-dialog .cr-note{flex-shrink:0}
 @media(max-width:700px){.cr-summary>div{padding:8px}.cr-summary strong{font-size:20px}.cr-toolbar{align-items:center}.cr-search{flex-basis:100%}.cr-columns .cr-column-menu{right:auto;left:0}.cr-dialog{width:calc(100vw - 12px);height:calc(100dvh - 12px);padding:4px}.cr-dialog .cr-card{padding:8px}.cr-scroll{max-height:440px}}
 @media print{.cr-scroll{max-height:none;overflow:visible}.cr-table th{position:static}.cr-toolbar,.cr-expand{display:none}}
+
+
+/* Execução consolidada: grupos por modalidade, leitura anual e acumulado. */
+.execution-description{margin:8px 0 15px;color:var(--muted)}
+.execution-scroll{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:none}
+.execution-table{width:100%;min-width:780px;border-collapse:separate;border-spacing:0;table-layout:auto}
+.execution-table thead th{background:var(--dark);color:white;padding:13px 15px;vertical-align:middle;text-transform:none;font-size:13px;line-height:1.4;position:static}
+.execution-table thead th small{color:#d5edff;font-size:11px;font-weight:500}
+.execution-table th,.execution-table td{padding:12px 15px;border-bottom:1px solid var(--line)}
+.execution-table .execution-group{vertical-align:middle;background:#f0f6fb;color:var(--dark);font-weight:750;text-align:left;min-width:205px;width:25%;border-right:1px solid var(--line)}
+.execution-table .execution-indicator{text-align:left;min-width:150px;font-size:13px}
+.execution-table .execution-primary .execution-indicator,.execution-table .execution-primary td{font-weight:700}
+.execution-table .execution-detail .execution-indicator{color:var(--muted);font-weight:500}
+.execution-table .execution-detail td{background:#fff}
+.execution-table .execution-primary td,.execution-table .execution-primary .execution-indicator{background:#f8fafc}
+.execution-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.execution-table tbody .execution-total{color:var(--dark);background:#e8f3fb;font-weight:750;border-left:1px solid #d6e6f2}
+.execution-table thead .execution-total{background:#0066b3}
+.execution-table tbody+tbody tr:first-child>*{border-top:1px solid #ccdce9}
+.execution-table tbody:last-child tr:last-child>*{border-bottom:0}
+.execution-note{margin:12px 0 0}
+@media(max-width:700px){.execution-table th,.execution-table td{padding:10px 11px}.execution-table{min-width:740px}}

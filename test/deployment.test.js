@@ -28,6 +28,11 @@ test('modo Vercel carrega todas as abas sem Blob ou senha',async()=>{
   assert.equal((await get('/api/status')).ready,true);
   const overview=await get('/api/overview');
   assert.equal(overview.summary.actions,1514);
+  assert.deepEqual(overview.executionSummary.map(g=>g.id),['seminario','trilha','oportunidade','missao','feira']);
+  const totals=Object.fromEntries(overview.executionSummary.map(g=>[g.id,g.rows.map(r=>r.total)]));
+  assert.deepEqual(totals,{seminario:[773,14435],trilha:[741,13566],oportunidade:[43,1397],missao:[73,3739],feira:[3,192,83377.25]});
+  assert.deepEqual(overview.executionSummary.find(g=>g.id==='feira').rows[2].years,[null,16522,66855.25]);
+  assert.deepEqual(overview.executionSummary.find(g=>g.id==='missao').rows[1].years,[2000,857,882]);
   const mentorship=overview.goals.find(g=>g.id==='mentoria');
   assert.equal(mentorship.actual,56000);
   assert.equal(mentorship.balance,-720);

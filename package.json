@@ -6,7 +6,7 @@
     "import": "python3 scripts/import-data.py",
     "start": "node server.js",
     "test": "node --test",
-    "check": "node --check server.js && node --check public/app.js && node --check public/multiselect.js && node --check public/coverage.js && node --check public/goal-progress.js && node --check public/consolidated.js && node --check src/consolidated.js && node --check src/xlsx.js"
+    "check": "node --check server.js && node --check public/app.js && node --check public/multiselect.js && node --check public/coverage.js && node --check public/goal-progress.js && node --check public/consolidated.js && node --check src/consolidated.js && node --check src/xlsx.js && node --check src/execution-summary.js"
   },
   "engines": {
     "node": ">=18"
