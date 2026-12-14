@@ -32,7 +32,7 @@
       "metric": "mentoria"
     },
     {
-      "name": "Missões técnicas",
+      "name": "Missões regionais",
       "icon": "04",
       "description": "Visitas técnicas, intercâmbio e acesso a feiras, exposições e encontros de negócios.",
       "metric": "missao"
@@ -98,7 +98,7 @@
     },
     {
       "id": "missao",
-      "name": "Missões técnicas",
+      "name": "Missões regionais",
       "unit": "ações",
       "goal": 75,
       "years": [
