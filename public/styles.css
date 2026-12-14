@@ -136,3 +136,6 @@
 .execution-table .execution-pct.execution-met{color:#207b66}
 .execution-table .execution-na,.execution-table .execution-detail .execution-goal{color:var(--muted);font-weight:400}
 @media(max-width:700px){.execution-table{min-width:1010px}}
+
+/* Datas normalizadas nas relações consolidadas. */
+.cr-table td.cr-date{white-space:nowrap;font-variant-numeric:tabular-nums}
