@@ -126,3 +126,13 @@
 .execution-table tbody:last-child tr:last-child>*{border-bottom:0}
 .execution-note{margin:12px 0 0}
 @media(max-width:700px){.execution-table th,.execution-table td{padding:10px 11px}.execution-table{min-width:740px}}
+
+/* Metas e execução: tabela única, sem metas fictícias nos indicadores complementares. */
+.execution-scroll{margin-top:16px}
+.execution-table{min-width:1010px}
+.execution-table .execution-group{width:21%;min-width:180px}
+.execution-table .execution-indicator{min-width:132px}
+.execution-table .execution-pct{font-weight:700}
+.execution-table .execution-pct.execution-met{color:#207b66}
+.execution-table .execution-na,.execution-table .execution-detail .execution-goal{color:var(--muted);font-weight:400}
+@media(max-width:700px){.execution-table{min-width:1010px}}

@@ -7,11 +7,12 @@ function buildExecutionSummary(institution,goals,records){
  return institution.executionSummary.map(group=>{
   const goal=byId.get(group.id);
   if(!goal)throw Error('Modalidade institucional não encontrada: '+group.id);
-  const rows=[{id:'actions',label:'Ações realizadas',years:goal.years.slice()},...group.indicators.map(indicator=>{
+  const hours=goal.unit==='horas',actual=Number.isFinite(goal.actual)?goal.actual:total(goal.years);
+  const rows=[{id:hours?'hours':'actions',label:hours?'Horas realizadas':'Ações realizadas',unit:hours?'hours':undefined,years:goal.years.slice(),goal:goal.goal,total:actual,pct:goal.goal>0?100*actual/goal.goal:null},...group.indicators.map(indicator=>{
    const values=indicator.id==='participants'&&analytical.has(group.id)&&Array.isArray(records)?years.map(year=>records.reduce((sum,r)=>sum+(r.type===group.id&&r.year===year?r.participants:0),0)):indicator.years.slice();
    return {...indicator,years:values};
   })];
-  return {id:group.id,name:group.name,rows:rows.map(r=>({...r,total:total(r.years,r.unit)}))};
+  return {id:group.id,name:group.name,rows:rows.map(r=>({...r,total:r.total??total(r.years,r.unit)}))};
  });
 }
 module.exports={buildExecutionSummary};
