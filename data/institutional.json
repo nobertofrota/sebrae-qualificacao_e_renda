@@ -223,8 +223,8 @@
         "id": "initial-2024",
         "year": 2024,
         "period": "06/11/2024",
-        "event": "Seminário inicial",
-        "venue": "Sebrae/CE",
+        "event": "Centro de Treinamento do SEBRAE Fortaleza 2024",
+        "venue": "Centro de Treinamento do SEBRAE Fortaleza",
         "actions": 1,
         "participants": 24,
         "fair": false
@@ -233,8 +233,8 @@
         "id": "initial-2025",
         "year": 2025,
         "period": "24/01 e 03/02/2025",
-        "event": "Seminários iniciais",
-        "venue": null,
+        "event": "Centro de Treinamento do SEBRAE Fortaleza 2025",
+        "venue": "Centro de Treinamento do SEBRAE Fortaleza",
         "actions": 2,
         "participants": 65,
         "fair": false
