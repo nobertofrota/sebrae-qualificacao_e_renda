@@ -14,7 +14,7 @@ function filter(records,f={},omit=''){return records.filter(r=>{
     (omit==='year'||includes(f.years||[],r.year))&&(omit==='month'||includes(f.months||[],r.month))&&(!f.from||period>=f.from)&&(!f.to||period<=f.to)&&
     (omit==='region'||includes(f.regions||[],r.region))&&(omit==='city'||includes(f.cities||[],r.city))&&(omit==='ug'||includes(f.ugs||[],r.ugId||'__missing'))&&
     (omit==='kitchen'||!(f.kitchens||[]).length||(r.kitchens.length?r.kitchens.some(k=>f.kitchens.includes(k.id)):f.kitchens.includes('__missing')))&&
-    (!f.search||fold([r.id,r.ug,r.kitchenRaw,r.city,r.venue,r.address].join(' ')).includes(f.search))
+    (!f.search||fold([r.id,r.ug,r.kitchenRaw,...r.kitchens.map(k=>k.name),r.city,r.venue,r.address].join(' ')).includes(f.search))
 })}
 function stats(rows){const s=rows.filter(r=>r.type==='seminario'),t=rows.filter(r=>r.type==='trilha');const sum=a=>a.reduce((n,r)=>n+r.participants,0);return {actions:rows.length,participants:sum(rows),seminars:s.length,seminarParticipants:sum(s),trails:t.length,trailParticipants:sum(t),cities:distinct(rows.map(r=>r.city)).length,regions:distinct(rows.map(r=>r.region)).length,ugs:distinct(rows.map(r=>r.ugId)).length,kitchens:distinct(rows.flatMap(r=>r.kitchens.map(k=>k.id))).length,average:rows.length?sum(rows)/rows.length:null}}
 function group(rows,key,catalog=[]){const groups=new Map(catalog.map(x=>[x.id,{id:x.id,name:x.name,region:x.region,rows:[]}]));

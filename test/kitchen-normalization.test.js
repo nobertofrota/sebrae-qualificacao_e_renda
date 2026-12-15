@@ -2,10 +2,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{normalizeKitchens}=require('../src/kitchen-normalization'),A=require('../src/analytics'),raw=require('../data/normalized/dataset.json');
 test('normalize verified variants without changing records or annual totals',()=>{
  const d=normalizeKitchens(raw),before=A.stats(raw.records),after=A.stats(d.records);
- assert.equal(after.actions,1514);assert.equal(after.participants,28001);assert.equal(after.kitchens,693);
+ assert.equal(after.actions,1514);assert.equal(after.participants,28001);assert.equal(after.kitchens,687);
  assert.deepEqual({...before,kitchens:after.kitchens},after);
  assert.deepEqual(d.records.map(r=>[r.id,r.kitchenRaw,r.participants]),raw.records.map(r=>[r.id,r.kitchenRaw,r.participants]));
- assert.equal(d.meta.kitchenNormalization.mergedGroups,55);assert.equal(d.meta.kitchenNormalization.compoundRecords,47);
+ assert.equal(d.meta.kitchenNormalization.mergedGroups,61);assert.equal(d.meta.kitchenNormalization.compoundRecords,47);
  for(const type of ['seminario','trilha']){const f=A.filters(new URLSearchParams({type}));assert.deepEqual(A.stats(A.filter(d.records,f)).actions,A.stats(A.filter(raw.records,f)).actions)}
 });
 test('verified aliases share identity for filtering, profile and continuity',()=>{
@@ -38,4 +38,15 @@ test('groups with different addresses or multiple kitchens are not collapsed by 
  assert.equal(new Set(rs.flatMap(r=>r.kitchens.map(k=>k.id))).size,2);
  const org=d.records.filter(r=>r.city==='pacatuba'&&/orgulho/i.test(r.kitchenRaw));
  assert.ok(new Set(org.flatMap(r=>r.kitchens.map(k=>k.id))).size>=3);
+});
+
+test('four user-approved identities are unified with history and activities preserved',()=>{
+ const d=normalizeKitchens(raw),D=require('../data/kitchens/decisions.json'),{key}=require('../src/kitchen-match');
+ for(const a of D.approvals){const names=[a.name,...a.variants].map(key);const rs=d.records.filter(r=>r.city===a.city&&r.kitchenSourceLinks.some(k=>names.includes(key(k.name))));assert.ok(rs.length>=2);assert.equal(new Set(rs.flatMap(r=>r.kitchens.map(k=>k.id))).size,1);assert.ok(rs.every(r=>r.kitchens[0].name===a.name))}
+});
+test('registry resolution is idempotent and preserves all historical fields',()=>{
+ const R=require('../src/kitchen-resolver'),registry=require('../data/kitchens/registry.json'),a=R.resolve(raw,registry),b=R.resolve(a.data,a.registry);
+ assert.deepEqual(a.data.records,b.data.records);assert.equal(R.validatePreservation(raw,a.data),true);
+ assert.equal(a.summary.recordOverrides,7);
+ assert.equal(a.summary.originalGroups,748);
 });

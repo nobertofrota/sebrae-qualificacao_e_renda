@@ -1,0 +1,539 @@
+{
+  "version": 3,
+  "baselineBlob": "a7ce287d3f6c01a0c81380354ca05333cd34e73a",
+  "aliases": [
+    {
+      "city": "caucaia",
+      "name": "Associação Educacional para Crianças, Adolescentes e Idosos - AECADI",
+      "variants": [
+        "Associação Educacional Para Crianças, Adolecentes E Idosos - AECAD",
+        "Associação Educacional para Crianças Adolecentes e Idosos - AECADI"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "caucaia",
+      "name": "Comunidade Terapêutica Atos",
+      "variants": [
+        "Comunidade Teraputica Atos"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Associação de Moradores do Conjunto São Cristovão",
+      "variants": [
+        "Associação Dos Moradores Do Conjunto São Cristovão"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "maracanau",
+      "name": "Centro de Recuperação Mão Amiga",
+      "variants": [
+        "Centro de rcuperação Mão Amiga"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "ipaporanga",
+      "name": "Sindicato dos Trabalhadores Rurais Agricultores e Agricultoras Familiares de Ipaporanga",
+      "variants": [
+        "Sindicato Dos Trabalhadores Rurais Agricultores e Agricultoras Familiares De Ipaporanga-CE"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Conselho Comunitário do Parque Santo Amaro - COMPASA",
+      "variants": [
+        "Cozinha Compasa"
+      ],
+      "reason": "Sigla distintiva COMPASA, município, bairro Bom Jardim e número 1464 coincidentes nas quatro ações; vias e UGs distintas mantidas. Evidência interna forte, sem certificação cadastral externa."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Conselho Nova Vida - CONVIDA",
+      "variants": [
+        "Convida",
+        "Conselho Nova Vida",
+        "COZINHA CONSELHO NOVA VIDA - CONVIDA - Jangurussu"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Instituto Projeto Nobre - Sede 2",
+      "variants": [
+        "Cozinha Nobre 2"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "itaitinga",
+      "name": "Associação Amor e Paz Vovó Betinha",
+      "variants": [
+        "Cozinha Vovó Betinha"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "sao goncalo do amarante",
+      "name": "Associação Vila Esperança",
+      "variants": [
+        "Vila Esperança",
+        "Cozinha Social Vila Esperança"
+      ],
+      "reason": "Equivalência aprovada explicitamente pelo responsável do projeto nesta conversa; preservar UGs, endereços e ações históricos. Nome representativo, sem comprovação documental externa."
+    },
+    {
+      "city": "sao luis do curu",
+      "name": "Instituto Cidadania Pequeno Guerreiro",
+      "variants": [
+        "Cozinha Social Pequeno Guerreiro"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Ágape",
+      "variants": [
+        "Ágape (17h30 - 21h30)"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "maracanau",
+      "name": "Cozinha Mulheres em Ação",
+      "variants": [
+        "Mulheres Em Ação"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "paracuru",
+      "name": "Cozinha Social dos Grossos Freixeiras",
+      "variants": [
+        "Cozinha Social das Freixeiras"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "maracanau",
+      "name": "Cozinha Prato Pronto",
+      "variants": [
+        "Prato Pronto"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Cozinha Casa do Pão",
+      "variants": [
+        "Casa do Pão"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Cozinha Projeto Caminho do Bem",
+      "variants": [
+        "PROJETO CAMINHO DO BEM"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Associação dos Moradores do Conjunto São Bernardo",
+      "variants": [
+        "Cozinha Associação dos Moradores do Conjunto São Bernado"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "pacajus",
+      "name": "Associação Filantrópica Educacional Nossa Senhora das Graças",
+      "variants": [
+        "Associação Nossa Senhora das Graças"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Associação Beneficente às Crianças de Antônio Bezerra",
+      "variants": [
+        "Associação Beneficente As Crianças De Antonio Bezerra",
+        "ASS BEN AS CRIANÇAS DE ANTONIO BEZERRA"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "parambu",
+      "name": "Cozinha Solidária de Campo Grande",
+      "variants": [
+        "Cozinha Campo Grande"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "quixada",
+      "name": "Centro de Desenvolvimento do Trabalho Integrado ao Social – CDTIS",
+      "variants": [
+        "USPR Centro de Desenvolvimento do trabalho Integrado ao Social – CDTIS",
+        "DESENVOLVIMENTO DO TRABALHO INTEGRADO AO SOCIAL"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "miraima",
+      "name": "Cozinha Pastoral da Criança",
+      "variants": [
+        "Pequenos Reparadores da Paz e Bem Pastoral da Criança"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "paramoti",
+      "name": "Cozinha Sindicato dos Trabalhadores Rurais e Agricultores e Agricultoras Familiares de Paramoti - STRAAF",
+      "variants": [
+        "Cozinha Sindicato dos Trabalhadores Rurais e Agricultoras familiares de Paramoti- STRAAF"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "barreira",
+      "name": "Projeto Amor Solidário",
+      "variants": [
+        "Amor Solidário"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "parambu",
+      "name": "Cozinha Cozinhando com Amor",
+      "variants": [
+        "COZINHANDO COM AMOR"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "palhano",
+      "name": "Cozinha Solidária Sede Palhano",
+      "variants": [
+        "Sede Palhano"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "redencao",
+      "name": "Paróquia Nossa Senhora de Lourdes - Antônio Diogo",
+      "variants": [
+        "Paróquia Nossa Senhora de Lourdes"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "massape",
+      "name": "Associação Comunitária dos Moradores de Mumbaba de Cima",
+      "variants": [
+        "Cozinha Solidária Mumbaba de Cima"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "crato",
+      "name": "Associação Comunitária do Sítio Baixa do Maracujá",
+      "variants": [
+        "Assoc. Comun. Do Sitio Baixa Do Maracujá"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "paraipaba",
+      "name": "Associação das Mulheres Agricultoras Familiares de Paraipaba",
+      "variants": [
+        "Assoc. Das Mulheres Agricultoras Familiares De Paraipaba"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "sao goncalo do amarante",
+      "name": "Conselho Comunitário da Taíba",
+      "variants": [
+        "CCT - Conselho Comunitário Da Taíba"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "pacatuba",
+      "name": "Associação dos Moradores do Residencial Orgulho do Ceará",
+      "variants": [
+        "Cozinha Orgulho do Ceará"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Cozinha Conjunto Sítio São João",
+      "variants": [
+        "Cozinha Sítio São João"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "quixada",
+      "name": "Cozinha União Popular",
+      "variants": [
+        "União Popular"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "barreira",
+      "name": "Associação Comunitária de Caiana, Cajazeiras e Alto Santo",
+      "variants": [
+        "Assoc. Comunitária de Caiana, Cajazeiras e Alto Santo"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "palmacia",
+      "name": "Associação Palmácia dos Sonhos",
+      "variants": [
+        "Cozinha Palmácia dos Sonhos"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Associação Beneficente Novo Milênio",
+      "variants": [
+        "Novo Milênio"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Cozinha Solidária Cidade Jardim II",
+      "variants": [
+        "Cozinha Solidária Jardim II"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Centro Comunitário Cristo Redentor",
+      "variants": [
+        "Cozinha Social do Centro Comunitário Cristo Redentor"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "pacuja",
+      "name": "Cozinhando com Amor",
+      "variants": [
+        "Cozinha solidária Cozinhando com Amor"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "pacajus",
+      "name": "AICC - Associação Integrada Construindo o Conhecimento",
+      "variants": [
+        "Cozinha AICC Assoc. Integrado Construindo o Conhecimento"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "morada nova",
+      "name": "Mulheres Girassóis / Cozinha Vó Zulmira",
+      "variants": [
+        "Mulheres Girassóis / Vó Zulmira"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "morada nova",
+      "name": "União dos Moradores Manoel Lopinho",
+      "variants": [
+        "COZINHA UNIÃO DOS MORADORES LOPINHO"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "trairi",
+      "name": "Grupo de Mulheres em Movimento Angelim Piancó",
+      "variants": [
+        "Grupo de Mulheres Angelim Piancó"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "guaiuba",
+      "name": "CRAS Guaiúba",
+      "variants": [
+        "CRAS Guaiuba/ Guaiuba"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Associação Beneficente do Centrinho UV10",
+      "variants": [
+        "Cozinha Associação Beneficiente Do Centrinho Da UV10"
+      ],
+      "reason": "Equivalência revisada na matriz histórica: nome distintivo, sigla, grafia ou denominação operacional. Evidência contextual registrada na ficha da entidade."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Associação Beneficente do Centrinho UV10",
+      "variants": [
+        "Associação Beneficente Do Centrinho UV10"
+      ],
+      "reason": "Nome institucional e endereço Rua 1096, 15 C, Conjunto Ceará II; exceção da Cozinha da Eri tratada por registro."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Cozinha Social Indesp Brasil",
+      "variants": [
+        "Indesp Brasil"
+      ],
+      "reason": "Equivalência aprovada explicitamente pelo responsável do projeto nesta conversa; preservar UGs, endereços e ações históricos. Nome representativo, sem comprovação documental externa."
+    },
+    {
+      "city": "fortaleza",
+      "name": "Cozinha Comunidade dos Trilhos",
+      "variants": [
+        "Comunidade dos Trilhos"
+      ],
+      "reason": "Equivalência aprovada explicitamente pelo responsável do projeto nesta conversa; preservar UGs, endereços e ações históricos. Nome representativo, sem comprovação documental externa."
+    },
+    {
+      "city": "paraipaba",
+      "name": "Associação Renascer das Artes",
+      "variants": [
+        "Cozinha Renascer das Artes"
+      ],
+      "reason": "Equivalência aprovada explicitamente pelo responsável do projeto nesta conversa; preservar UGs, endereços e ações históricos. Nome representativo, sem comprovação documental externa."
+    }
+  ],
+  "overrides": [
+    {
+      "recordId": "seminario:2025:35",
+      "city": "fortaleza",
+      "original": "IAC CE - Instituto de Arte E Cidadania Do Ceará",
+      "venue": "Centro União Beneficente dos Moradores da Granja Portugal",
+      "address": "Rua Teodoro De Castro, 1760 (C) Granja Portugal",
+      "ug": "IAC CE - Instituto de Arte E Cidadania Do Ceará",
+      "name": "Centro União Beneficente dos Moradores da Granja Portugal",
+      "reason": "Nome da UG lançado na coluna de cozinha; local e endereço coincidem integralmente com a trilha 2025:21."
+    },
+    {
+      "recordId": "seminario:2025:36",
+      "city": "maracanau",
+      "original": "Instituto Sos Periferia - ISOP",
+      "venue": "Prato Pronto",
+      "address": "Rua Martins De Lima, 2326 - Alto Alegre Ii, Maracanaú",
+      "ug": "Instituto Sos Periferia - ISOP",
+      "name": "Cozinha Prato Pronto",
+      "reason": "Nome da UG lançado na coluna de cozinha; local Prato Pronto e endereço coincidem com trilha 2025:29 e demais ações."
+    },
+    {
+      "recordId": "seminario:2025:51",
+      "city": "fortaleza",
+      "original": "Associação Beneficiente Do Centrinho Da UV10",
+      "venue": "Cozinha da Eri",
+      "address": "Travessa Lavínia, 71, Damas",
+      "ug": "Associação Beneficiente Do Centrinho Da UV10",
+      "name": "Cozinha da Eri",
+      "reason": "Nome da UG lançado na coluna de cozinha; local Cozinha da Eri e endereço Travessa Lavínia 71 coincidem com trilha 2025:32."
+    },
+    {
+      "recordId": "seminario:2025:373",
+      "city": "caucaia",
+      "original": "IFCE CAUCAIA",
+      "venue": "IFCE CAUCAIA",
+      "address": "Instituto Pinheiro Peniel",
+      "ug": "",
+      "name": "Instituto Pinheiro Peniel",
+      "reason": "IFCE Caucaia é local informado; o campo endereço identifica Instituto Pinheiro Peniel, presente em outras ações e na trilha 2025:353."
+    },
+    {
+      "recordId": "trilha:2025:353",
+      "city": "caucaia",
+      "original": "IFCE CAUCAIA",
+      "venue": "IFCE CAUCAIA",
+      "address": "Instituto Pinheiro Peniel",
+      "ug": "INDACE",
+      "name": "Instituto Pinheiro Peniel",
+      "reason": "IFCE Caucaia é local informado; o campo endereço identifica Instituto Pinheiro Peniel, presente em outras ações e no seminário 2025:373."
+    },
+    {
+      "recordId": "seminario:2025:374",
+      "city": "caucaia",
+      "original": "IFCE CAUCAIA",
+      "venue": "IFCE CAUCAIA",
+      "address": "Cozinha Criativa da Jandaiguaba (Rua 15 de outubro 970)",
+      "ug": "",
+      "name": "Cozinha Criativa da Jandaiguaba",
+      "reason": "IFCE Caucaia é local informado; o campo endereço nomeia a Cozinha Criativa da Jandaiguaba, Rua 15 de Outubro 970, também cadastrada nas matrizes."
+    },
+    {
+      "recordId": "trilha:2025:354",
+      "city": "caucaia",
+      "original": "IFCE CAUCAIA",
+      "venue": "IFCE CAUCAIA",
+      "address": "Cozinha Criativa da Jandaiguaba (Rua 15 de outubro 970)",
+      "ug": "INDACE",
+      "name": "Cozinha Criativa da Jandaiguaba",
+      "reason": "IFCE Caucaia é local informado; o campo endereço nomeia a Cozinha Criativa da Jandaiguaba, Rua 15 de Outubro 970, também cadastrada nas matrizes."
+    }
+  ],
+  "held": [
+    {
+      "city": "caucaia",
+      "names": [
+        "IFCE - Campus Caucaia"
+      ],
+      "reason": "A ação de 2024 não identifica cozinha separada do campus; preservar o rótulo e solicitar confirmação."
+    }
+  ],
+  "approvals": [
+    {
+      "city": "fortaleza",
+      "name": "Cozinha Social Indesp Brasil",
+      "variants": [
+        "Indesp Brasil"
+      ],
+      "status": "aprovada pelo responsável",
+      "confidence": "alta"
+    },
+    {
+      "city": "fortaleza",
+      "name": "Cozinha Comunidade dos Trilhos",
+      "variants": [
+        "Comunidade dos Trilhos"
+      ],
+      "status": "aprovada pelo responsável",
+      "confidence": "alta"
+    },
+    {
+      "city": "paraipaba",
+      "name": "Associação Renascer das Artes",
+      "variants": [
+        "Cozinha Renascer das Artes"
+      ],
+      "status": "aprovada pelo responsável",
+      "confidence": "alta"
+    },
+    {
+      "city": "sao goncalo do amarante",
+      "name": "Associação Vila Esperança",
+      "variants": [
+        "Cozinha Social Vila Esperança"
+      ],
+      "status": "aprovada pelo responsável",
+      "confidence": "alta"
+    }
+  ]
+}

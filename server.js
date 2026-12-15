@@ -5,7 +5,10 @@ const {buildExecutionSummary}=require('./src/execution-summary');
 const C=require('./src/consolidated');
 const {workbook}=require('./src/xlsx');
 const {validateDataset}=require('./src/private-dataset');
-const {normalizeKitchens}=require('./src/kitchen-normalization');
+const K=require('./src/kitchen-resolver');
+const kitchenRegistry=require('./data/kitchens/registry.json');
+let kitchenAudit=null;
+function normalizeKitchens(data){const result=K.resolve(data,kitchenRegistry);K.validatePreservation(data,result.data);kitchenAudit=result;return result.data}
 const root=__dirname,raw=path.join(root,'data/raw'),dataset=path.join(root,'data/normalized/dataset.json'),audit=path.join(root,'data/audit/last-import.json'),pub=path.join(root,'public');
 const institution=require('./data/institutional.json');
 const host=process.env.HOST||'127.0.0.1',password=process.env.DASHBOARD_PASSWORD||'',user=process.env.DASHBOARD_USER||'sebrae';
@@ -34,7 +37,7 @@ const cityName=(d,k)=>d.cities.find(x=>x.id===k)?.name||k;
 const regionName=(d,k)=>d.regions.find(x=>x.id===k)?.name||k;
 function sortRows(rows,key,dir){const allowed=['name','actions','participants','seminars','seminarParticipants','trails','trailParticipants','average','year','month','type','city','region','ug','id'];if(!allowed.includes(key))return rows;return rows.slice().sort((a,b)=>{let x=a[key],y=b[key];let c=typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??''),'pt-BR',{numeric:true});return dir==='asc'?c:-c})}
 function tabular(d,rows,by){
- if(by==='action')return [['ID','Modalidade','Ano','Mês','Regional','Município','UG','Cozinhas','Período original','Data inicial','Data final','Local','Endereço','Bairro','Participantes','Natureza','Arquivo','Aba','Linha'],...rows.map(r=>[r.id,r.type==='seminario'?'Seminário':'Trilha',r.year,r.month,regionName(d,r.region),cityName(d,r.city),r.ug,r.kitchenRaw,r.period,r.start,r.end,r.venue,r.address,r.neighborhood,r.participants,r.countNature,r.source.file,r.source.sheet,r.source.row])];
+ if(by==='action')return [['ID','Modalidade','Ano','Mês','Regional','Município','UG','Cozinhas','Período original','Data inicial','Data final','Local','Endereço','Bairro','Participantes','Natureza','Arquivo','Aba','Linha'],...rows.map(r=>[r.id,r.type==='seminario'?'Seminário':'Trilha',r.year,r.month,regionName(d,r.region),cityName(d,r.city),r.ug,K.canonicalName(r),r.period,r.start,r.end,r.venue,r.address,r.neighborhood,r.participants,r.countNature,r.source.file,r.source.sheet,r.source.row])];
  return [['Agrupamento','Regional','Ações','Participações','Seminários','Part. seminários','Trilhas','Part. trilhas','Média'],...rows.map(r=>[r.name,r.region?regionName(d,r.region):'',r.actions,r.participants,r.seminars,r.seminarParticipants,r.trails,r.trailParticipants,r.average==null?'':Math.round(r.average*100)/100])]
 }
 function report(d,f,rows,by,prepared,summary){const t=prepared||tabular(d,rows,by),s=summary||A.stats(A.filter(d.records,f));return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de resultados</title><style>body{font:12px system-ui;color:#19324d;margin:28px}h1{color:#0066b3}table{border-collapse:collapse;width:100%;font-size:9px}th,td{border:1px solid #dfe7ee;padding:5px;overflow-wrap:anywhere}th{background:#e3edf6}tr{break-inside:avoid}thead{display:table-header-group}@page{size:A4 landscape;margin:10mm}@media print{button{display:none}body{margin:0}}</style><h1>+ Qualificação e Renda — Sebrae</h1><h2>Relatório do recorte selecionado</h2><p>'+esc(s.actions)+' ações | '+esc(s.participants)+' participações | '+esc(s.cities)+' municípios</p><p>Filtros: '+esc(JSON.stringify(f))+'</p><p>Participações não representam pessoas distintas. Agrupamentos por cozinha podem se sobrepor.</p><button onclick="window.print()">Imprimir / Salvar como PDF</button><table><thead><tr>'+t[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+t.slice(1).map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></html>'}
@@ -66,6 +69,19 @@ const server=http.createServer(async(req,res)=>{
   if(u.pathname==='/api/dashboard')return json(res,200,{...A.dashboard(d,f),warning:importError?'A última base validada está sendo exibida.':''});
   if(u.pathname==='/api/filters')return json(res,200,A.facets(d,f));
   if(u.pathname==='/api/regions'||u.pathname==='/api/municipalities')return json(res,200,A.group(A.filter(d.records,f),u.pathname.endsWith('regions')?'region':'city',u.pathname.endsWith('regions')?d.regions:d.cities));
+  if(u.pathname==='/api/kitchen-audit'){
+   const a=K.candidateAudit(d,kitchenAudit);
+   return json(res,200,{summary:kitchenAudit.summary,compared:a.compared,scored:a.scored,counts:a.counts,candidates:a.candidates,pending:a.pending,held:a.held,registry:kitchenAudit.registry,assignments:kitchenAudit.assignments});
+  }
+  if(u.pathname==='/api/kitchen-audit/export'){
+   const kind=p.get('kind')||'assignments';
+   let table;
+   if(kind==='candidates'){const a=K.candidateAudit(d,kitchenAudit);table=[['Município A','Nome A','Município B','Nome B','Confiança','Situação','Justificativa','Levenshtein','Jaro-Winkler','Tokens','Endereço específico coincidente'],...a.candidates.map(x=>[x.cityA,x.nameA,x.cityB,x.nameB,x.confidence,x.status,x.reason,x.lev,x.jw,x.jaccard,x.sameAddress?'Sim':'Não'])]}
+   else if(kind==='registry'){table=[['ID canônico','Nome padronizado','Município','Confiança','Nomes alternativos','UGs históricas','Endereços','Locais','Registros','Evidências'],...kitchenAudit.registry.entities.filter(e=>e.records.length).map(e=>[e.id,e.name,e.city,e.confidence,e.aliases.join(' | '),e.history.ugs.join(' | '),e.history.addresses.join(' | '),e.history.venues.join(' | '),e.records.join(' | '),e.evidence.join(' | ')])]}
+   else if(kind==='assignments'){table=[['Ação','Município','Ano','Modalidade','Nome original','ID original','ID canônico','Nome padronizado','Confiança','Justificativa','UG','Endereço','Local','Participantes','Arquivo','Aba','Linha'],...kitchenAudit.assignments.map(x=>[x.recordId,x.city,x.year,x.type,x.original,x.rawId,x.canonicalId,x.canonicalName,x.confidence,x.reason,x.ug,x.address,x.venue,x.participants,x.source?.file,x.source?.sheet,x.source?.row])]}
+   else throw Error('Tipo de auditoria inválido');
+   return send(res,200,workbook(table),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',{'Content-Disposition':'attachment; filename="auditoria-cozinhas-'+kind+'.xlsx"'});
+  }
   if(u.pathname==='/api/data-quality')return json(res,200,{warning:importError,meta:d.meta,audit:fs.existsSync(audit)?JSON.parse(fs.readFileSync(audit,'utf8')):null});
   if(u.pathname==='/api/profile'){
    const by=p.get('by')||'city',id=p.get('id');const names={region:'regions',city:'cities',ug:'ugs',kitchen:'kitchens'};
@@ -88,7 +104,7 @@ const server=http.createServer(async(req,res)=>{
   }
   if(['/api/actions','/api/table','/api/export','/api/export.csv'].includes(u.pathname)){
    const by=p.get('by')||(u.pathname==='/api/actions'?'action':'region');let rows=A.table(d,f,by);
-   const q=A.fold(p.get('q'));if(q)rows=rows.filter(r=>A.fold([r.name,r.id,r.ug,r.city,r.kitchenRaw,r.venue,r.address].join(' ')).includes(q));
+   const q=A.fold(p.get('q'));if(q)rows=rows.filter(r=>A.fold([r.name,r.id,r.ug,r.city,r.kitchenRaw,K.canonicalName(r),r.venue,r.address].join(' ')).includes(q));
    rows=sortRows(rows,p.get('sort'),p.get('dir'));
    if(u.pathname==='/api/table'||u.pathname==='/api/actions'){const size=Math.max(10,Math.min(100,Number(p.get('size'))||25)),page=Math.max(1,Number(p.get('page'))||1);return json(res,200,{rows:rows.slice((page-1)*size,page*size),total:rows.length,page,size,summary:A.stats(A.filter(d.records,f))})}
    const format=p.get('format')||'csv',table=tabular(d,rows,by);
