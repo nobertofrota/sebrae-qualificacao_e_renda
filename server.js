@@ -5,13 +5,14 @@ const {buildExecutionSummary}=require('./src/execution-summary');
 const C=require('./src/consolidated');
 const {workbook}=require('./src/xlsx');
 const {validateDataset}=require('./src/private-dataset');
+const {normalizeKitchens}=require('./src/kitchen-normalization');
 const root=__dirname,raw=path.join(root,'data/raw'),dataset=path.join(root,'data/normalized/dataset.json'),audit=path.join(root,'data/audit/last-import.json'),pub=path.join(root,'public');
 const institution=require('./data/institutional.json');
 const host=process.env.HOST||'127.0.0.1',password=process.env.DASHBOARD_PASSWORD||'',user=process.env.DASHBOARD_USER||'sebrae';
 const python=process.env.PYTHON||'python3';
 const cloud=Boolean(process.env.VERCEL);
 let current=null,signature='',importError='',lastCheck=0,mapCache=null;
-function load(){if(fs.existsSync(dataset)){current=validateDataset(JSON.parse(fs.readFileSync(path.join(__dirname,'data/normalized/dataset.json'),'utf8')));importError=''}}
+function load(){if(fs.existsSync(dataset)){current=normalizeKitchens(validateDataset(JSON.parse(fs.readFileSync(path.join(__dirname,'data/normalized/dataset.json'),'utf8'))));importError=''}}
 function version(){if(!fs.existsSync(raw))return '';return fs.readdirSync(raw).filter(x=>x.endsWith('.xlsx')).sort().map(x=>{const s=fs.statSync(path.join(raw,x));return x+':'+s.size+':'+s.mtimeMs}).join('|')}
 function refresh(force=false){if(!force&&Date.now()-lastCheck<1500)return;lastCheck=Date.now();
  try{const sig=version();if(!force&&sig===signature)return;signature=sig;
@@ -19,7 +20,7 @@ function refresh(force=false){if(!force&&Date.now()-lastCheck<1500)return;lastCh
  }catch(e){importError='Falha ao verificar a base. A última versão válida foi mantida.';console.error(e.message)}}
 // A base versionada integra o deploy; a Vercel não executa importação ou grava arquivos.
 if(cloud){
- try{current=validateDataset(require('./data/normalized/dataset.json'));importError=''}
+ try{current=normalizeKitchens(validateDataset(require('./data/normalized/dataset.json')));importError=''}
  catch(e){importError=e.code==='MODULE_NOT_FOUND'?'Base de dados não incluída no deploy.':'Base de dados inválida.';console.error('[dataset]',e.message)}
 }else{load();refresh(true)}
 

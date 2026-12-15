@@ -89,3 +89,7 @@ As imagens originais do projeto e dos parceiros estão versionadas em `public/as
 ## Relação consolidada de ações
 
 As três abas analíticas têm uma tabela independente, sem paginação, com cabeçalho fixo, rolagem interna, tela cheia, pesquisa, ordenação de todas as colunas e seleção de colunas persistida por aba. O endpoint /api/consolidated retorna todos os registros do recorte e os totais após a pesquisa. /api/consolidated/export exporta o mesmo recorte, ordem e colunas escolhidas, em CSV, XLSX ou HTML de impressão (salvar como PDF). A geração de Excel de ambas as tabelas agora é nativa em Node.js, sem Python no deploy; Python continua necessário apenas para importar as planilhas de origem localmente.
+
+## Normalização das cozinhas
+
+A base publicada preserva nomes originais, ações e participações. Na inicialização do servidor, a dimensão de cozinha é reconciliada por município e nome normalizado (acentos, caixa, espaços, pontuação editorial), com aliases revisados para grafias equivalentes. O mesmo catálogo é usado no ranking, filtros, perfis, continuidade e agrupamentos. Nomes compostos com barra são preservados sem rateio de participantes; a quantidade é de entidades ou agrupamentos identificados, não de cozinhas individuais certificadas. As relações consolidadas mantêm a grafia da fonte. No ranking de cozinhas, registros sem identificação são excluídos; empates em ações são resolvidos por participações e vice-versa. A auditoria informa os quantitativos antes e depois da normalização.
