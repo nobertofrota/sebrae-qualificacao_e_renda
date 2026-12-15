@@ -144,7 +144,7 @@ function analyticView(){ConsolidatedRecords.unmount();FilterSelect.MultiSelect.c
  main.innerHTML=note(data.warning)+filtersView()+'<div class="section-heading"><div><p class="eyebrow">RESULTADOS DO RECORTE</p><h2>'+esc(titles[state.tab])+'</h2></div>'+metricControl()+'</div><div class="kpis">'+k.join('')+'</div>'+
  (state.tab==='trilha'?panel('Trilha Quero Empreender','<div class="modules">'+['Descoberta','Ideação','Modelagem','Implantação I','Implantação II'].map((v,i)=>'<span>'+esc((i+1)+'. '+v)+'</span>').join('')+'</div><p class="muted">Cada registro representa uma trilha de 16 horas; os módulos não são ações adicionais.</p>'):'')+
  '<div class="grid">'+panel('Evolução anual',chart(data.annual,'bar','year'),'Clique em um ano para filtrar.')+panel('Evolução mensal',chart(data.timeline,'line','month'),'Mês de início; apenas períodos com registros.')+
- panel('Distribuição por regional',bars(data.regions,'region'),'Clique para cruzar os filtros.')+
+ panel('Distribuição por Escritório Regional SEBRAE',bars(data.regions,'region'),'Clique para cruzar os filtros.')+
  panel('Mapa do Ceará','<div class="controls">'+metricControl('mapMetric',[['coverage','Cobertura'],['actions','Ações'],['participants','Participações']])+'</div><div id="mapHolder" class="empty">Carregando malha geográfica...</div>','184 municípios; clique para filtrar.')+
  panel('Municípios em destaque',bars(data.cities,'city',12),'12 maiores no indicador selecionado.')+panel('Cobertura acumulada',coverageChart(data.coverage),'Evolução do alcance territorial no recorte.','coverage-card')+
  panel('Distribuição por unidade gerenciadora',bars(data.ugs,'ug',10),'10 maiores · use a tabela para ver todos.')+panel('Cozinhas participantes',bars(data.kitchens,'kitchen',10),'10 maiores')+
