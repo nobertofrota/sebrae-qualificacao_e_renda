@@ -139,3 +139,26 @@
 
 /* Datas normalizadas nas relações consolidadas. */
 .cr-table td.cr-date{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+
+/* Abas complementares: resultados institucionais, sem misturar matrizes analíticas. */
+#tabs{gap:4px;overflow-x:auto;scrollbar-width:thin}
+#tabs button{min-width:0;flex:1 1 0;font-size:13px;line-height:1.35;padding:12px 7px;white-space:normal}
+#tabs button[data-tab="oportunidade"],#tabs button[data-tab="missao"],#tabs button[data-tab="feira"]{flex:1.35 1 0}
+.comp-heading{margin:8px 0 14px}.comp-heading .data-label{margin:5px 0 0}
+.comp-kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:16px}
+.comp-kpis .kpi strong,.comp-insights .kpi strong{font-size:clamp(20px,2vw,28px);white-space:normal;overflow-wrap:anywhere}
+.comp-goal{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:10px 0 14px}
+.comp-goal>div{display:grid;gap:4px}.comp-goal strong{font-size:28px;color:var(--dark);font-variant-numeric:tabular-nums}.comp-goal strong small{font-size:14px;font-weight:500}.comp-goal-result{text-align:right}
+.comp-goal-track,.comp-track{height:9px;background:#e5edf4;border-radius:8px;overflow:hidden}.comp-goal-track{height:13px}
+.comp-goal-track span,.comp-track span{display:block;height:100%;background:var(--blue);border-radius:8px}
+.comp-bars{display:grid;gap:17px;padding:8px 0 4px}.comp-bar-label{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px;align-items:baseline;line-height:1.4}.comp-bar-label>span{min-width:0;font-weight:550;overflow-wrap:anywhere}.comp-bar-label strong{text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}.comp-bar-label small{display:block;font-weight:400}
+.comp-track .comp-green,.comp-year-track .comp-green{background:var(--trail)}
+.comp-annual{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 4px;align-items:end}
+.comp-year{display:grid;gap:10px;text-align:center;font-variant-numeric:tabular-nums;min-width:0}.comp-year>strong{font-size:clamp(12px,1.2vw,17px);overflow-wrap:anywhere}.comp-year>b{color:var(--muted);font-size:12px}.comp-year-track{height:170px;position:relative;background:repeating-linear-gradient(to top,#e5edf4 0px,#e5edf4 1px,transparent 1px,transparent 25%);display:flex;align-items:end;justify-content:center;border-bottom:1px solid var(--line)}.comp-year-track span{width:min(60px,70%);background:var(--blue);border-radius:5px 5px 0 0}
+.comp-insights,.comp-fair-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.comp-insights .kpi{border:1px solid var(--line);background:var(--soft);box-shadow:none;min-width:0}
+.comp-fair{min-width:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;display:flex;flex-direction:column}.comp-fair-head{padding:15px;background:#edf5fb;flex:1}.comp-fair-head h3{margin:5px 0;font-size:16px}.comp-fair-head p{margin:3px 0}.comp-fair-metrics{padding:14px;display:grid;gap:12px}.comp-fair-metrics>div{display:grid;gap:3px}.comp-fair-metrics strong{font-size:22px;color:var(--dark);font-variant-numeric:tabular-nums}.comp-fair-foot{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}.comp-sectors{padding:0 14px 14px;display:flex;gap:5px;flex-wrap:wrap}.comp-sectors span{font-size:11px;background:var(--soft);padding:4px 7px;border-radius:5px}
+.comp-filter{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.comp-filter>span{font-weight:650;color:var(--muted)}.comp-filter .seg{padding:7px 12px}.comp-detail-total{font-weight:650;color:var(--dark);margin:8px 0 12px}
+.comp-table-scroll{max-height:none;overflow:auto;border:1px solid var(--line);border-radius:9px}.comp-table{min-width:520px}.comp-table th{background:#edf5fb}.comp-table td,.comp-table th{padding:11px 12px;vertical-align:top}.comp-table .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.comp-note,.comp-source{margin:12px 0 0}.comp-source{padding:0 4px 10px}
+@media(max-width:1050px){#tabs button{flex:0 0 auto;min-width:112px;white-space:nowrap}#tabs button[data-tab="oportunidade"],#tabs button[data-tab="missao"],#tabs button[data-tab="feira"]{flex:0 0 auto}.comp-fair-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.comp-insights,.comp-fair-grid{grid-template-columns:1fr}.comp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.comp-year-track{height:130px}.comp-bar-label{font-size:12px}.comp-goal strong{font-size:22px}.comp-filter .seg{padding:6px 9px}}

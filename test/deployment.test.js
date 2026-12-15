@@ -34,6 +34,12 @@ test('modo Vercel carrega todas as abas sem Blob ou senha',async()=>{
   assert.deepEqual(overview.executionSummary.find(g=>g.id==='feira').rows[2].years,[null,16522,66855.25]);
   assert.deepEqual(overview.executionSummary.find(g=>g.id==='missao').rows[1].years,[2000,857,882]);
   for(const g of overview.executionSummary){assert.equal(g.rows[0].goal,overview.goals.find(x=>x.id===g.id).goal);assert.ok(g.rows.slice(1).every(r=>r.goal===undefined&&r.pct===undefined))}
+  assert.equal(overview.complementary.opportunities.reduce((n,x)=>n+x.actions,0),43);
+  assert.equal(overview.complementary.missions.reduce((n,x)=>n+x.actions,0),73);
+  assert.equal(overview.complementary.fairs.length,3);
+  const html=await fetch(base+'/');assert.equal(html.status,200);const markup=await html.text();
+  for(const type of ['oportunidade','missao','feira'])assert.ok(markup.includes('data-tab="'+type+'"'));
+  assert.equal((await fetch(base+'/complementary.js')).status,200);
   const mentorship=overview.goals.find(g=>g.id==='mentoria');
   assert.equal(mentorship.actual,56000);
   assert.equal(mentorship.balance,-720);

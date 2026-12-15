@@ -122,7 +122,7 @@
   "notes": [
     "As participações não representam necessariamente pessoas distintas.",
     "Metas repactuadas e ações complementares: documento institucional fornecido. A carga horária total de cada Trilha Quero Empreender é de 16 horas.",
-    "Seminários de Oportunidades são distintos dos Seminários de Sensibilização. As quatro modalidades complementares são exibidas somente na visão institucional."
+    "Seminários de Oportunidades são distintos dos Seminários de Sensibilização. As modalidades complementares possuem dados institucionais consolidados; seminários de oportunidades, missões e feiras também possuem abas específicas."
   ],
   "executionSummary": [
     {
@@ -215,5 +215,147 @@
         }
       ]
     }
-  ]
+  ],
+  "complementary": {
+    "source": "Relatório de execução dos Seminários de Oportunidades, Missões Regionais e Feiras de Oportunidades (2024–2026) e quadro institucional de execução.",
+    "opportunities": [
+      {
+        "id": "initial-2024",
+        "year": 2024,
+        "period": "06/11/2024",
+        "event": "Seminário inicial",
+        "venue": "Sebrae/CE",
+        "actions": 1,
+        "participants": 24,
+        "fair": false
+      },
+      {
+        "id": "initial-2025",
+        "year": 2025,
+        "period": "24/01 e 03/02/2025",
+        "event": "Seminários iniciais",
+        "venue": null,
+        "actions": 2,
+        "participants": 65,
+        "fair": false
+      },
+      {
+        "id": "entrepreneur-2025",
+        "year": 2025,
+        "period": "2025",
+        "event": "Feira do Empreendedor do Sebrae/CE",
+        "venue": null,
+        "actions": 20,
+        "participants": 702,
+        "fair": true
+      },
+      {
+        "id": "cariri",
+        "year": 2025,
+        "period": "Nov/2025",
+        "event": "Feira de Oportunidades – Cariri/Centro Sul",
+        "venue": "Crato/CE",
+        "actions": 4,
+        "participants": 187,
+        "fair": true
+      },
+      {
+        "id": "festival",
+        "year": 2026,
+        "period": "Jun/2026",
+        "event": "2ª Feira de Oportunidades – Festival Ceará sem Fome",
+        "venue": "Fortaleza/CE",
+        "actions": 12,
+        "participants": 270,
+        "fair": true
+      },
+      {
+        "id": "closing",
+        "year": 2026,
+        "period": "Dez/2026",
+        "event": "3ª Feira de Oportunidades",
+        "venue": "Fortaleza/CE",
+        "actions": 4,
+        "participants": 149,
+        "fair": true
+      }
+    ],
+    "missions": [
+      {
+        "year": 2024,
+        "month": 10,
+        "period": "Out/2024",
+        "actions": 1,
+        "location": "Fortaleza/CE"
+      },
+      {
+        "year": 2025,
+        "month": 10,
+        "period": "Out/2025",
+        "actions": 20,
+        "location": null
+      },
+      {
+        "year": 2025,
+        "month": 11,
+        "period": "Nov/2025",
+        "actions": 19,
+        "location": null
+      },
+      {
+        "year": 2026,
+        "month": 6,
+        "period": "Jun/2026",
+        "actions": 24,
+        "location": null
+      },
+      {
+        "year": 2026,
+        "month": 12,
+        "period": "Dez/2026",
+        "actions": 9,
+        "location": null
+      }
+    ],
+    "fairs": [
+      {
+        "id": "cariri",
+        "edition": 1,
+        "year": 2025,
+        "date": "28 e 29/11/2025",
+        "title": "Edição Cariri/Centro Sul",
+        "city": "Crato/CE",
+        "venue": "Centro Cultural do Crato",
+        "exhibitors": 54,
+        "sales": 16522,
+        "sectors": [
+          "Gastronomia",
+          "Saúde e bem-estar",
+          "Artesanato"
+        ]
+      },
+      {
+        "id": "festival",
+        "edition": 2,
+        "year": 2026,
+        "date": "18/06/2026",
+        "title": "Festival Ceará Sem Fome",
+        "city": "Fortaleza/CE",
+        "venue": "Centro de Eventos de Fortaleza",
+        "exhibitors": 91,
+        "sales": 36578.75
+      },
+      {
+        "id": "closing",
+        "edition": 3,
+        "year": 2026,
+        "date": "04 e 05/12/2026",
+        "title": "3ª Feira de Oportunidades",
+        "city": "Fortaleza/CE",
+        "venue": "Praça Luiza Távora",
+        "exhibitors": 47,
+        "sales": 30276.5
+      }
+    ]
+  }
 }
