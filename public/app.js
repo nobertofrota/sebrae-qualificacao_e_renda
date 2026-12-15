@@ -4,7 +4,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const en=v=>esc(encodeURIComponent(String(v??''))),de=v=>decodeURIComponent(v||'');
 const fold=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-const titles={overview:'Visão geral',all:'Todos',seminario:'Seminários de Sensibilização',trilha:'Trilhas Quero Empreender',oportunidade:'Seminários de Oportunidades',missao:'Missões Regionais',feira:'Feiras de Oportunidades'};
+const titles={overview:'Visão geral',all:'Todos',seminario:'Seminários de Sensibilização',trilha:'Trilhas Quero Empreender',oportunidade:'Seminários de Oportunidades',missao:'Missões Regionais',feira:'Feiras de Oportunidades',intencao:'Intenção Empreendedora'};
 const state={tab:'overview',mode:'total',years:[],months:[],regions:[],cities:[],ugs:[],kitchens:[],from:'2024-01',to:'2026-12',metric:'actions',mapMetric:'coverage',group:'region',q:'',page:1,size:25,sort:'actions',dir:'desc',stage:0,continuity:'city',compare:{aFrom:'2025-01',aTo:'2025-12',bFrom:'2026-01',bTo:'2026-12'},profile:null};
 let serial=0,tableSerial=0,data=null,overview=null,geoPromise=null,profileData=null,tableData=null,compareData=null;
 const fieldNames={years:'Ano',months:'Mês',regions:'Escritório regional',cities:'Município',ugs:'Unidade gerenciadora',kitchens:'Cozinha'};
@@ -224,6 +224,7 @@ function drill(dim,id,force=false){state.page=1;compareData=null;profileData=nul
 }
 async function refresh(){ConsolidatedRecords.unmount();FilterSelect.MultiSelect.closeActive();hideMapTooltip();const token=++serial;renderTabs();compareData=null;main.setAttribute('aria-busy','true');main.innerHTML='<p class="loading">Atualizando indicadores...</p>';
  try{if(state.tab==='overview'){const o=await api('/api/overview');if(token!==serial)return;overview=o;overviewView();$('#version').textContent='2024–2026 · Visão institucional'}
+ else if(state.tab==='intencao'){const s=await api('/api/entrepreneurial-intention');if(token!==serial)return;Intention.mount(main,s);$('#version').textContent='Dezembro de 2026 · Pesquisa com 102 participantes'}
  else if(Complementary.has(state.tab)){const o=await api('/api/overview');if(token!==serial)return;overview=o;Complementary.mount(main,state.tab,o);$('#version').textContent='2024–2026 · Dados institucionais'}
  else{const d=await api('/api/dashboard',query());if(token!==serial)return;data=d;
  if(state.profile){try{profileData=await api('/api/profile',query(state.profile));if(token!==serial)return}catch{profileData=null}}

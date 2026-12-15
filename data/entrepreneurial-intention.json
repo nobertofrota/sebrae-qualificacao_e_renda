@@ -1,0 +1,225 @@
+{
+  "title": "Intenção Empreendedora",
+  "subtitle": "Quando o conhecimento desperta novos caminhos",
+  "source": "Relatório Intenção empreendedora — Sebrae/CE",
+  "institute": "Nacional Dados",
+  "period": "3 a 9 de dezembro de 2026",
+  "sample": 102,
+  "meanInterest": 9.66,
+  "questions": [
+    {
+      "id": "future",
+      "title": "Perspectivas profissionais",
+      "question": "Pensando no seu futuro profissional, qual das opções você mais deseja?",
+      "page": 1,
+      "items": [
+        [
+          "Ter meu próprio negócio",
+          85.3
+        ],
+        [
+          "Trabalhar e também ter uma atividade própria para gerar renda",
+          12.7
+        ],
+        [
+          "Ainda não sei",
+          2
+        ],
+        [
+          "Ter um emprego de carteira assinada",
+          0
+        ]
+      ]
+    },
+    {
+      "id": "interest",
+      "title": "Interesse em empreender",
+      "question": "De 0 a 10, qual é seu interesse em empreender ou trabalhar por conta própria?",
+      "page": 2,
+      "items": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1",
+          0
+        ],
+        [
+          "2",
+          0
+        ],
+        [
+          "3",
+          0
+        ],
+        [
+          "4",
+          0
+        ],
+        [
+          "5",
+          1
+        ],
+        [
+          "6",
+          0
+        ],
+        [
+          "7",
+          2
+        ],
+        [
+          "8",
+          8.5
+        ],
+        [
+          "9",
+          6
+        ],
+        [
+          "10",
+          82.5
+        ]
+      ]
+    },
+    {
+      "id": "intention",
+      "title": "Planos para os próximos 12 meses",
+      "question": "Pretende iniciar ou ampliar uma atividade para geração de renda nos próximos 12 meses?",
+      "page": 2,
+      "items": [
+        [
+          "Sim",
+          94
+        ],
+        [
+          "Não",
+          3
+        ],
+        [
+          "Talvez",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "initiative",
+      "title": "Iniciativas já realizadas",
+      "question": "Já tomou alguma iniciativa para iniciar ou desenvolver um negócio ou atividade para geração de renda?",
+      "page": 2,
+      "items": [
+        [
+          "Fiz cursos ou capacitações",
+          43.2
+        ],
+        [
+          "Já vendo produtos ou presto serviços",
+          26.5
+        ],
+        [
+          "Busquei clientes ou oportunidades",
+          22.5
+        ],
+        [
+          "Não",
+          7.8
+        ],
+        [
+          "Planejei ou organizei o negócio",
+          0
+        ]
+      ]
+    },
+    {
+      "id": "needs",
+      "title": "Principais necessidades para empreender",
+      "question": "O que mais ajudaria você a iniciar ou desenvolver sua atividade para geração de renda?",
+      "page": 2,
+      "items": [
+        [
+          "Acesso a crédito/financiamento",
+          49
+        ],
+        [
+          "Capacitação",
+          17.6
+        ],
+        [
+          "Apoio para vendas e divulgação",
+          15.6
+        ],
+        [
+          "Orientação do Sebrae",
+          11.8
+        ],
+        [
+          "Outro",
+          5
+        ],
+        [
+          "Mais confiança para começar",
+          1
+        ],
+        [
+          "Formalização (MEI)",
+          0
+        ]
+      ]
+    },
+    {
+      "id": "other",
+      "title": "Detalhamento de outras necessidades",
+      "question": "Respostas classificadas como outros (percentuais publicados sobre os entrevistados).",
+      "page": 2,
+      "items": [
+        [
+          "Cooperativa",
+          1
+        ],
+        [
+          "Maquinário para bater massas e transporte para entrega",
+          1
+        ],
+        [
+          "Maquinários para bater massas",
+          1
+        ],
+        [
+          "Um caminhão para fazer as entregas",
+          1
+        ],
+        [
+          "Uma localização melhor",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "prepared",
+      "title": "Preparação percebida após o projeto",
+      "question": "Após participar do Projeto Ceará Sem Fome + Qualificação e Renda, você se sente mais preparado para gerar renda ou empreender?",
+      "page": 3,
+      "items": [
+        [
+          "Sim, muito mais preparado",
+          69.6
+        ],
+        [
+          "Um pouco mais preparado",
+          28.4
+        ],
+        [
+          "Ainda não me sinto preparado",
+          2
+        ],
+        [
+          "Não percebi mudanças",
+          0
+        ]
+      ]
+    }
+  ],
+  "method": "Pesquisa quantitativa realizada pela Nacional Dados, de 3 a 9 de dezembro de 2026, com 102 participantes do Ceará Sem Fome + Qualificação e Renda. Os resultados referem-se exclusivamente aos entrevistados, não representando a totalidade dos beneficiários do projeto.",
+  "limitations": "Percentuais e média reproduzidos conforme publicados. Não há microdados, denominadores por pergunta, cruzamentos, margem de erro ou desenho amostral informados. Não se estimam contagens individuais nem causalidade. A média publicada (9,66) difere da média ponderada das notas exibidas (9,67), possivelmente por arredondamento; ambas são mantidas sem correção arbitrária."
+}

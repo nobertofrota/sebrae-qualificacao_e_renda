@@ -11,6 +11,7 @@ let kitchenAudit=null;
 function normalizeKitchens(data){const result=K.resolve(data,kitchenRegistry);K.validatePreservation(data,result.data);kitchenAudit=result;return result.data}
 const root=__dirname,raw=path.join(root,'data/raw'),dataset=path.join(root,'data/normalized/dataset.json'),audit=path.join(root,'data/audit/last-import.json'),pub=path.join(root,'public');
 const institution=require('./data/institutional.json');
+const entrepreneurialIntention=require('./data/entrepreneurial-intention.json');
 const host=process.env.HOST||'127.0.0.1',password=process.env.DASHBOARD_PASSWORD||'',user=process.env.DASHBOARD_USER||'sebrae';
 const python=process.env.PYTHON||'python3';
 const cloud=Boolean(process.env.VERCEL);
@@ -60,6 +61,7 @@ const server=http.createServer(async(req,res)=>{
   if(!cloud)refresh();
   if(u.pathname==='/api/status')return json(res,200,{ready:!!current,warning:importError,meta:current?.meta||null});
   if(u.pathname==='/api/map'){try{return json(res,200,await geographic())}catch(e){return json(res,503,{error:'Malha geográfica indisponível. Use a distribuição territorial.'})}}
+  if(u.pathname==='/api/entrepreneurial-intention')return json(res,200,entrepreneurialIntention);
   if(u.pathname==='/api/overview'){
    const s=current?A.stats(current.records):null;const goals=institution.goals.map(g=>{let years=g.years;if(current&&['seminario','trilha'].includes(g.id))years=[2024,2025,2026].map(y=>current.records.filter(r=>r.type===g.id&&r.year===y).length);const annualTotal=years.reduce((a,b)=>a+b,0),actual=g.id==='mentoria'&&Number.isFinite(g.actual)?g.actual:annualTotal;return {...g,years,actual,unallocated:actual-annualTotal,pct:100*actual/g.goal,balance:g.goal-actual}});
    return json(res,200,{...institution,goals,executionSummary:buildExecutionSummary(institution,goals,current?.records),summary:s,coverage:current?A.group(current.records,'city',current.cities):[],warning:current&&importError?'A última base validada está sendo exibida.':''});
